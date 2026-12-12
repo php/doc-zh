@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 3f1dbc451b313fb1ec8058f24c1beccf55fce316 Maintainer: mowangjuanzi Status: ready -->
+<!-- EN-Revision: 344d0fe803ca92bb95bef3a730cfe99b690d279c Maintainer: mowangjuanzi Status: ready -->
 <!-- CREDITS: Luffy -->
 <appendix xml:id="filters" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <title>可用过滤器列表</title>
@@ -163,7 +163,7 @@ fclose($fp);
    </example>
   </section>
 
-  <section xml:id="filters.covert.quoted-printable">
+  <section xml:id="filters.convert.quoted-printable">
    <title>convert.quoted-printable-encode 和 convert.quoted-printable-decode</title>
    <simpara>
     使用此过滤器的 decode 版本等同于用 <function>quoted_printable_decode</function>
@@ -239,25 +239,115 @@ fclose($fp);
 
  <section xml:id="filters.compression.zlib">
   <title>zlib.deflate 和 zlib.inflate</title>
-    <simpara>
-    <literal>zlib.deflate</literal>（压缩）和 
-    <literal>zlib.inflate</literal>（解压）实现了定义与 
-    <link xlink:href="&url.rfc;1951">RFC 1951</link> 的压缩算法。
+    <para>
+    <literal>zlib.deflate</literal>（压缩）和
+    <literal>zlib.inflate</literal>（解压）实现了
+    <link xlink:href="&url.rfc;1951">RFC 1951</link> 所描述的压缩算法。
     <literal>deflate</literal> 过滤器可以接受以一个关联数组传递的最多三个参数。
 
     <parameter>level</parameter>定义了压缩强度（1-9）。
      数字更高通常会产生更小的载荷，但要消耗更多的处理时间。
      存在两个特殊压缩等级：0（完全不压缩）和 -1（zlib 内部默认值，目前是 6）。
 
-    <parameter>window</parameter>是压缩回溯窗口大小，以二的次方表示。
-     更高的值（大到 15 —— 32768 字节）产生更好的压缩效果但消耗更多内存，
-     低的值（低到 9 —— 512 字节）产生产生较差的压缩效果但内存消耗低。
-     目前默认的 <parameter>window</parameter> 大小是 <literal>15</literal>。
+    <parameter>window</parameter> 表示压缩回溯窗口大小的以 2 为底的对数。
+    值越大（最大为 15，对应 32768 字节），压缩效果越好，占用的内存也越多。
+    值越小（最小为 9，对应 512 字节），占用的内存越少，压缩效果也越差。
+    <parameter>window</parameter> 当前默认为 <literal>15</literal>。
+
+    <literal>zlib.deflate</literal> 过滤器根据 <parameter>window</parameter> 的值生成
+    <literal>DEFLATE</literal>、<literal>ZLIB</literal> 或 <literal>GZIP</literal> 格式的数据。
+
+    <parameter>window</parameter> 的低 4 位指定内部历史缓冲区大小以 2 为底的对数，
+    取值范围为 8 到 15。其余位的含义如下。
+
+    <itemizedlist>
+     <listitem>
+      <simpara>
+       <literal>DEFLATE</literal>（<link xlink:href="&url.rfc;1951">RFC 1951</link>）是无头部、无校验和的原始压缩格式。
+       <parameter>window</parameter> 设为 -15 到 -9 时生成此格式。
+       <literal>zlib.deflate</literal> 过滤器生成的所有格式都以此算法为基础。
+       对应的字符串处理函数是 <function>gzdeflate</function> 和 <function>gzinflate</function>。
+      </simpara>
+     </listitem>
+
+     <listitem>
+      <simpara>
+       <literal>ZLIB</literal>（<link xlink:href="&url.rfc;1950">RFC 1950</link>）使用
+       <literal>DEFLATE</literal> 算法，并添加 2 字节头部和 4 字节尾部。尾部以大端字节序存放
+       未压缩数据的 Adler32 校验和。
+       <literal><![CDATA[ZLIB = ZLIBHEADER(2B)  DEFLATE  ADLER32(4B)]]></literal>
+
+       将 2 字节头部按大端字节序读为 16 位无符号整数时，其值必须是 31 的倍数。
+       <parameter>window</parameter> 设为 8 到 15 时生成此格式。
+       对应的字符串处理函数是 <function>gzcompress</function> 和 <function>gzuncompress</function>。
+      </simpara>
+     </listitem>
+
+     <listitem>
+      <simpara>
+       <literal>GZIP</literal>（<link xlink:href="&url.rfc;1952">RFC 1952</link>）使用
+       <literal>DEFLATE</literal> 算法，并添加头部和尾部。尾部以小端字节序存放未压缩数据的
+       <literal>CRC32</literal> 校验和及长度。
+       <literal><![CDATA[GZIP = GZIPHEADER(10B)  DEFLATE  CRC32(4B)  LENGTH(4B)]]></literal>
+
+       这是 <literal>.gz</literal> 文件的格式。<literal>GZIPHEADER</literal> 依次包含
+       <literal>GZIP</literal> 签名（<literal>\x1f\x8B</literal>）、压缩方法（<literal>\x08</literal>）、
+       值为零的标志字节、4 字节的零修改时间、取决于压缩级别的附加标志字节，以及当前操作系统的标识
+       （例如 <literal>\x00</literal> 表示 FAT 文件系统，<literal>\x03</literal> 表示 Unix）。
+       <parameter>window</parameter> 设为 9+16=25 到 15+16=31 时生成此格式。
+       <literal>LENGTH</literal> 最多可表示略小于 4 GiB 的未压缩数据长度。长度超过其表示范围时，
+       该字段只存储实际长度除以 2^32 的余数。
+       对应的字符串处理函数是 <function>gzencode</function> 和 <function>gzdecode</function>。
+       <function>gzopen</function> 可读写 <literal>.gz</literal> 文件。
+      </simpara>
+     </listitem>
+    </itemizedlist>
+
+    <literal>zlib.inflate</literal> 过滤器只使用 <parameter>window</parameter> 参数，并忽略
+    <parameter>memory</parameter>、<parameter>level</parameter> 等其他参数。
+    设 <literal>$W</literal> 为历史缓冲区大小以 2 为底的对数，解压时将分配 2^$W 字节。
+    对于 ZLIB 格式，解压时会检查 <literal>$W</literal> 是否大于或等于头部记录的值。
+    对于其他格式，只需确保缓冲区足以容纳数据中实际使用的匹配距离。
+    <literal>$W</literal> 的取值范围为 9 到 15。未知时，建议使用 <literal>15</literal>。
+
+    <itemizedlist>
+     <listitem>
+      <simpara>
+       <literal>DEFLATE</literal>（<link xlink:href="&url.rfc;1951">RFC 1951</link>）
+       使用 <literal>window=-$W</literal>。<literal>$W</literal> 应不小于压缩时的取值。
+       未知时，设为 <literal>window=-15</literal>。
+      </simpara>
+     </listitem>
+
+     <listitem>
+      <simpara>
+       <literal>ZLIB</literal>（<link xlink:href="&url.rfc;1950">RFC 1950</link>）
+       使用 <literal>window=$W</literal>。可从 ZLIB 头部读取 <literal>$W</literal> 的值。
+       未知时，设为 <literal>window=15</literal>。
+      </simpara>
+     </listitem>
+
+     <listitem>
+      <simpara>
+       <literal>GZIP</literal>（<link xlink:href="&url.rfc;1952">RFC 1952</link>）
+       使用 <literal>window=$W+16</literal>。GZIP 头部不记录窗口大小。
+       压缩时的取值未知时，设为 <literal>window=31</literal>。
+      </simpara>
+     </listitem>
+
+     <listitem>
+      <simpara>
+       对于 <literal>ZLIB</literal> 或 <literal>GZIP</literal>，
+       使用 <literal>window=$W+32</literal> 可自动检测头部，并识别和解压这两种格式。
+       建议使用 <literal>window=15+32=47</literal>。
+      </simpara>
+     </listitem>
+    </itemizedlist>
 
     <parameter>memory</parameter>用来指示要分配多少工作内存。
      合法的数值范围是从 1（最小分配）到 9（最大分配）。
      内存分配仅影响速度，不会影响生成的载荷的大小。
-    </simpara>
+    </para>
 
     <note>
       <simpara>
@@ -407,7 +497,7 @@ The compressed file is 1488 bytes long.
    <simpara>
     <literal>mcrypt.*</literal> 和
     <literal>mdecrypt.*</literal> 使用 libmcrypt 提供了对称的加密和解密。这两组过滤器都支持
-    <link linkend="ref.mcrypt">mcrypt 扩展库</link>中相同的算法，格式为 
+    <link xlink:href="&url.extensions.ref.mcrypt;">mcrypt 扩展库</link>中相同的算法，格式为
     <literal>mcrypt.ciphername</literal>，其中 
     <parameter>ciphername</parameter> 是密码的名字，将被传递给 
     <function>mcrypt_module_open</function>。有以下五个过滤器参数可用：
