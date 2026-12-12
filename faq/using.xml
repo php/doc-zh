@@ -1,53 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: aab33d644359aba597e810e2fc0c0caa0d347c9c Maintainer: Avenger Status: ready -->
-<chapter xml:id="faq.using"
-         xmlns="http://docbook.org/ns/docbook"
-         xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- EN-Revision: 7ab54091abc99257ad20ebe4d69f5981b2d22116 Maintainer: Avenger Status: ready -->
+<!-- CREDITS: mowangjuanzi -->
+<chapter xml:id="faq.using" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
   <title>使用 PHP</title>
   <titleabbrev>使用 PHP</titleabbrev>
-  <para>本节汇集了你在写 PHP 脚本时可能碰到的大多数普通错误。</para>
-  
+
+  <para>
+   本节汇集了在写 PHP 脚本时可能碰到的大多数普通错误。
+  </para>
 
   <qandaset>
-    
-    <qandaentry xml:id="faq.using.parameterorder">
-     <!-- TODO: Mention named arguments -->
-      <question>
-        <para>
-          我忘了 PHP 函数的参数顺序，它们是随机的吗？
-        </para>
-      </question>  
-      <answer>
-        <para>
-          PHP 是一个将数百个外部库连接在一起的粘合剂，尽管有时候会有一些混乱。这里有一些简单的经验法则：
-        </para>
 
-        <para>
-          <link linkend="book.array">数组函数</link> 参数的顺序为
-          "<emphasis>needle, haystack</emphasis>"，
-          <link linkend="book.strings">字符串函数</link> 则相反，顺序为
-          "<emphasis>haystack, needle</emphasis>"。
-        </para>
-      </answer>
-    </qandaentry>
+   <qandaentry xml:id="faq.using.parameterorder">
+    <question>
+     <para>
+      PHP 函数的参数顺序容易忘记，顺序是随机的吗？
+     </para>
+    </question>
+    <answer>
+     <para>
+      PHP 是一个将数百个外部库连接在一起的粘合剂，尽管有时候会有一些混乱。这里有一些简单的经验法则：
+     </para>
+     <para>
+      <link linkend="book.array">数组函数</link>参数的顺序为
+      "<emphasis>needle, haystack</emphasis>"，
+      <link linkend="book.strings">字符串函数</link>则相反，顺序为
+      "<emphasis>haystack, needle</emphasis>"。
+     </para>
+     <para>
+      自 PHP 8.0 起，<link linkend="functions.named-arguments">命名参数</link>允许按参数名传递参数，因此参数顺序不再那么重要。
+     </para>
+    </answer>
+   </qandaentry>
 
-    <qandaentry xml:id="faq.using.anyform">
-      <question>
-        <para>
-          我想写一个可以处理任何表单来的数据的通用 PHP
-          脚本。我怎么知道哪个 POST 方法变量可用呢？
-        </para>
-      </question>
-      <answer>
-      <para>
-        PHP 提供很多“
-        <link linkend="language.variables.predefined">预定义变量</link>”，例如超全局变量 
-        <varname>$_POST</varname>。可以遍历 
-        <varname>$_POST</varname>变量，因为它是一个和所有通过 POST 方法传递数据相联系的数组。例如，可以用 
-        &foreach;简单地遍历它，检查 
-        <function>empty</function>值，以及将它们输出。 
-        <programlisting role="php">
+   <qandaentry xml:id="faq.using.anyform">
+    <question>
+     <para>
+      怎样编写一个可以处理任何表单数据的通用 PHP
+      脚本？怎么知道哪个 POST 方法变量可用？
+     </para>
+    </question>
+    <answer>
+     <para>
+      PHP 提供很多“<link linkend="language.variables.predefined">预定义变量</link>”，例如超全局变量
+      <varname>$_POST</varname>。可以遍历
+      <varname>$_POST</varname>变量，因为该变量是与所有通过 POST 方法传递的数据相关联的数组。例如，可以用
+      &foreach;简单地遍历该数组，检查
+      <function>empty</function>值，以及将这些值输出。
+      <programlisting role="php">
 <![CDATA[
 <?php
 $empty = $post = array();
@@ -71,40 +72,37 @@ if (empty($empty)) {
 }
 ?>
 ]]>
-          </programlisting>
-        </para>
+      </programlisting>
+     </para>
 
-      </answer>
-    </qandaentry>
+    </answer>
+   </qandaentry>
 
+   <qandaentry xml:id="faq.using.addslashes">
+    <question>
+     <para>
+      需要在所有的单引号（'）前加一个反斜线（\），使其变成（\'）。如何能够通过正则表达式来实现？同样希望能够将 " 转换成 \"，将 \ 转换成 \\。
+     </para>
+    </question>
+    <answer>
+     <simpara>
+      假设是针对数据库，请使用数据库自带的转义机制。比如，针对 MySQL 使用
+      <function>mysql_real_escape_string</function> 函数，针对 PostgreSQL 则使用
+      <function>pg_escape_string</function> 函数。还有两个标准函数
+      <function>addslashes</function> 和
+      <function>stripslashes</function> 可以在旧的 PHP 版本中实现类似的操作。
+     </simpara>
+     <para>
+      手工转义值容易出错，而且取决于具体上下文。建议优先使用支持预处理语句和参数绑定的数据库 API，而不是通过拼接转义后的字符串来构造查询。
+     </para>
+    </answer>
+   </qandaentry>
 
-    <qandaentry xml:id="faq.using.addslashes">
-      <question>
-        <para>
-          我需要在所有的单引号（'）前加一个反斜线（\），使它们变成（\'）。我如何能够通过正则表达式来实现？
-          我同样希望能够将 " 转换成 \"，将 \ 转换成 \\。
-        </para>
-      </question>
-      
-
-      <answer>
-        <para>
-          假设是针对数据库，请使用数据库自带的转义机制。比如，针对 MySQL 使用
-          <function>mysql_real_escape_string</function> 函数，针对 PostgreSQL 则使用
-          <function>pg_escape_string</function> 函数。还有两个标准函数
-          <function>addslashes</function> 和
-          <function>stripslashes</function> 可以在旧的 PHP 版本中实现类似的操作。
-        </para>
-
-      </answer>
-    </qandaentry>
-
-    <qandaentry xml:id="faq.using.wrong-order">
-      <question>
-        <para>
-          当我这样做时，输出显示的次序是错的： 
-
-        <programlisting role="php">
+   <qandaentry xml:id="faq.using.wrong-order">
+    <question>
+     <para>
+      这样做时，输出显示的次序是错的：
+     <programlisting role="php">
 <![CDATA[
 <?php
 function myfunc($argument)
@@ -115,84 +113,74 @@ $variable = 10;
 echo "myfunc($variable) = " . myfunc($variable);
 ?>
 ]]>
-          </programlisting>
-          这是怎么回事？
-        </para>
-      </question>
-      <answer>
-        <para>
-          要在一个表达式中（例如在上面的例子中和其它字符串连接）使用函数的结果，需要 
-          <function>return</function> 这个值，而不是 
-          <function>echo</function> 它。</para>
-      </answer>
-    </qandaentry>
+    </programlisting>
+      这是怎么回事？
+     </para>
+    </question>
+    <answer>
+     <para>
+      要在一个表达式中（例如在上面的例子中和其它字符串连接）使用函数的结果，需要
+      <function>return</function> 这个值，而不是
+      <function>echo</function> 该值。
+     </para>
+    </answer>
+   </qandaentry>
 
-    
-
-    <qandaentry xml:id="faq.using.newlines">
-      <question>
-        <para>
-          下面代码怎么没有分成两行显示？ 
-          <programlisting role="php">
+   <qandaentry xml:id="faq.using.newlines">
+    <question>
+     <para>
+      下面代码怎么没有分成两行显示？
+      <programlisting role="php">
 <![CDATA[
 <pre>
 <?php echo "This should be the first line."; ?>
 <?php echo "This should show up after the new line above."; ?>
 </pre>
 ]]>
-          </programlisting>
-        </para>
-      </question>
-      <answer>
-        <para>
-          在 PHP 中，一段代码的结束标记要么是“?&gt;”要么是“?&gt;\n”（\n 表示换行）。因此在上面的例子中，输出的句子将显示在同一行中，因为
-          PHP 忽略了代码结束标记后面的换行。这意味着如果要输出一个换行符，需要在每段
-          PHP 代码的结束标记后面多加一个换行。
-        </para>
-        <para>
-          PHP 为什么这么做呢？因为在格式化正常的
-          HTML 时，这样通常会更容易。假如输出了换行而你不需要这个换行时，就不得不用一个非常长的行来达到这样的效果，或者让产生的
-          HTML 页面的源文件的格式很难读。
-        </para>
-      </answer>
-    </qandaentry>
+      </programlisting>
+     </para>
+    </question>
+    <answer>
+     <para>
+      在 PHP 中，一段代码的结束标记要么是“?&gt;”要么是“?&gt;\n”（\n 表示换行）。因此在上面的例子中，输出的句子将显示在同一行中，因为
+      PHP 忽略了代码结束标记后面的换行。这意味着如果要输出一个换行符，需要在每段
+      PHP 代码的结束标记后面多加一个换行。
+     </para>
+     <para>
+      PHP 为什么这么做呢？因为在格式化正常的
+      HTML 时，这样通常会更容易。假如输出了换行但不需要这个换行时，就不得不用一个非常长的行来达到这样的效果，或者让产生的
+      HTML 页面的源文件的格式很难读。
+     </para>
+    </answer>
+   </qandaentry>
 
+   <qandaentry xml:id="faq.using.headers-sent">
+    <question>
+     <para>
+      得到消息“Warning: Cannot send session cookie - headers already sent...”或者“Cannot add header information - headers already sent...”。
+     </para>
+    </question>
+    <answer>
+     <simpara>
+      函数
+      <function>header</function>，<function>setcookie</function> 和 <link linkend="ref.session">session
+      函数</link>需要在输出流中添加头信息。但是头信息只能在其它任何输出内容之前发送。在使用这些函数前不能有任何（如 HTML）的输出。函数
+      <function>headers_sent</function> 能够检查脚本是否已经发送了头信息。请参阅<link linkend="ref.outcontrol">输出控制函数</link>。
+     </simpara>
+    </answer>
+   </qandaentry>
 
-
-
-
-    <qandaentry xml:id="faq.using.headers-sent">
-      <question>
-        <para>
-          我得到消息 “Warning: Cannot send session cookie - headers already sent...”
-          或者 “Cannot add header information - headers already sent...”。
-        </para>
-      </question>
-      <answer>
-        <para>
-          函数 
-          <function>header</function>，
-          <function>setcookie</function> 和 
-          <link linkend="ref.session">session 函数</link>需要在输出流中添加头信息。但是头信息只能在其它任何输出内容之前发送。在使用这些函数前不能有任何（如 HTML）的输出。函数 
-          <function>headers_sent</function> 能够检查脚本是否已经发送了头信息。请参阅
-          <link linkend="ref.outcontrol">输出控制函数</link>。
-        </para>
-      </answer>
-    </qandaentry>
-
-
-
-    <qandaentry xml:id="faq.using.header">
-      <question>
-        <para>
-          我需要直接访问请求报头中的信息，怎么能办到？
-        </para>
-      </question>
-      <answer>
-        <para>
-          如果以 Apache 的模块方式运行 PHP，那么函数
-          <function>getallheaders</function> 可以做这件事。因此下面的代码可以显示所有的请求报头： 
-          <programlisting role="php">
+   <qandaentry xml:id="faq.using.header">
+    <question>
+     <para>
+      需要直接访问请求报头中的信息，怎么能办到？
+     </para>
+    </question>
+    <answer>
+     <para>
+      如果以 Apache 的模块方式运行 PHP，那么函数
+      <function>getallheaders</function> 可以做这件事。因此下面的代码可以显示所有的请求报头：
+      <programlisting role="php">
 <![CDATA[
 <?php
 $headers = getallheaders();
@@ -201,150 +189,130 @@ foreach ($headers as $name => $content) {
 }
 ?>
 ]]>
-          </programlisting>
-        </para>
-        <para>
-          请参阅函数 
-          <function>apache_lookup_uri</function>、
-          <function>apache_response_headers</function> 和 
-          <function>fsockopen</function>。
-        </para>
-      </answer>
-    </qandaentry>
-
-
-
-    <qandaentry xml:id="faq.using.authentication">
-      <question>
-        <para>
-          当我用 IIS 进行 HTTP 认证时得到 “No Input file specified” 消息。
-        </para>
-      </question>
-      <answer>
-        <para>
-          IIS 的安全模型这里有毛病。这是所有 IIS 下运行的 CGI 程序所共有的问题。一个解决办法是建立一个纯
-          HTML 文件（不经过 PHP 解析）作为要进入认证目录的登录页面，然后用 META 标记来重定向到 PHP 页面，或者用一个连接到
-          PHP 页面。然后 PHP 就可以正确识别认证信息了。如果是用 ISAPI 模块，那没有这个问题。其它 NT 下的 web 服务器不受此影响。更多信息见 
-          <link xlink:href="&url.iis;">&url.iis;</link> 及 
-          <link linkend="features.http-auth">HTTP 认证</link> 一章。
-        </para>
-      </answer>
-    </qandaentry>
-
-
-
-
-
-
-
-    <qandaentry xml:id="faq.using.iis.sharing">
-      <question>
-        <para>
-          Windows：不能访问另一台电脑上用 IIS 共享的文件。
-        </para>
-      </question>
-      <answer>
-        <para>
-          必须要做些修改。打开 
-          <literal>Internet 信息服务</literal>，找到你的 PHP 文件并打开属性页，选择
-          <literal>文件安全性</literal>标签，点击
-          <literal>匿名访问和身份验证控制</literal>的“编辑”按钮。
-        </para>
-        <para>
-          解决此问题有两个方法，一是不要选中
-          <literal>匿名访问</literal>并且选中
-          <literal>集成 Windows 身份验证</literal>，二是选中
-          <literal>匿名访问</literal>并编辑匿名访问使用的帐户，改成一个有权限的。
-        </para>
+      </programlisting>
+     </para>
+     <para>
+      请参阅函数
+      <function>apache_lookup_uri</function>、
+      <function>apache_response_headers</function> 和
+      <function>fsockopen</function>。
+     </para>
     </answer>
-    </qandaentry>
+   </qandaentry>
 
+   <qandaentry xml:id="faq.using.authentication">
+    <question>
+     <para>
+      用 IIS 进行 HTTP 认证时得到“No Input file specified”消息。
+     </para>
+    </question>
+    <answer>
+     <para>
+      IIS 的安全模型这里有毛病。这是所有 IIS 下运行的 CGI 程序所共有的问题。一个解决办法是建立一个纯
+      HTML 文件（不经过 PHP 解析）作为要进入认证目录的登录页面，然后用 META 标记来重定向到 PHP 页面，或者用一个连接到
+      PHP 页面。然后 PHP 就可以正确识别认证信息了。如果是用 ISAPI 模块，那没有这个问题。其它 NT 下的 web 服务器不受此影响。更多信息见
+      <link xlink:href="&url.iis;">&url.iis;</link> 及
+      <link linkend="features.http-auth">HTTP 认证</link>一章。
+     </para>
+    </answer>
+   </qandaentry>
 
-    <qandaentry xml:id="faq.using.mixml">
-      <question>
-        <para>
-          我怎样混合使用 XML 和 PHP？它不认我的 &lt;?xml 标记！
-        </para>
-      </question>
-      <answer>
-        <para>
-          要能够在 PHP 代码中直接嵌入 &lt;?xml，需要将 PHP 设置项 
-          <link linkend="ini.short-open-tag">short_open_tags</link>设置为 
-          <literal>0</literal>以关闭短标记格式。无法通过函数 
-          <function>ini_set</function>来更改这项设置。不管 
-          <link linkend="ini.short-open-tag">short_open_tags</link>是开或者关，都可以用类似于 
-          <literal>&lt;?php echo &#39;&lt;?xml&#39;; ?&gt;</literal>的方法达到目的。该项设置的默认值为开。
-        </para>
-      </answer>
-    </qandaentry>
+   <qandaentry xml:id="faq.using.iis.sharing">
+    <question>
+     <para>
+      Windows：不能访问另一台电脑上用 IIS 共享的文件。
+     </para>
+    </question>
+    <answer>
+     <simpara>
+      必须要做些修改。打开 <literal>Internet Information Services</literal>，找到 PHP 文件并打开其属性，选择
+      <literal>File Security</literal> 标签页，然后进入 <literal>Edit -&gt; Anonymous access and authentication control</literal>。
+     </simpara>
+     <simpara>
+      解决此问题有两个方法，一是取消勾选 <literal>Anonymous Access</literal> 并保持勾选
+      <literal>Integrated Windows Authentication</literal>，二是勾选 <literal>Anonymous Access</literal>
+      并编辑该用户，因为该用户可能没有访问权限。
+     </simpara>
+    </answer>
+   </qandaentry>
 
+   <qandaentry xml:id="faq.using.mixml">
+    <question>
+     <para>
+      怎样混合使用 XML 和 PHP？PHP 不认 &lt;?xml 标记！
+     </para>
+    </question>
+    <answer>
+     <para>
+      要能够在 PHP 代码中直接嵌入 &lt;?xml，需要将 PHP 设置项
+      <link linkend="ini.short-open-tag">short_open_tags</link>设置为
+      <literal>0</literal>以关闭短标记格式。无法通过函数
+      <function>ini_set</function>来更改这项设置。不管
+      <link linkend="ini.short-open-tag">short_open_tags</link>是开或者关，都可以用类似于
+      <literal>&lt;?php echo '&lt;?xml'; ?&gt;</literal>的方法达到目的。该项设置的默认值为 <literal>On</literal>。
+     </para>
+    </answer>
+   </qandaentry>
 
+   <qandaentry xml:id="faq.using.variables">
+    <question>
+     <simpara>
+      哪里可以找到所有可用的 PHP 预定义变量的完整列表？
+     </simpara>
+    </question>
+    <answer>
+     <simpara>
+      请阅读手册中的<link linkend="language.variables.predefined">预定义变量</link>一章，该部分的文档已经包含了一部分可以用于脚本的预定义变量的列表。可用变量的完整列表（及更多信息）可以通过调用
+      <function>phpinfo</function>
+      函数来查阅。请务必阅读手册中<link linkend="language.variables.external">来自 PHP 之外的变量</link>一节，这部分文档阐述了外部变量的概念，例如来自 HTML 表单、Cookie 和 URL 的变量。
+     </simpara>
+    </answer>
+   </qandaentry>
 
+   <qandaentry xml:id="faq.using.freepdf">
+    <question>
+     <para>
+      怎样才能不用非免费的商业库（例如 PDFLib）来生成 PDF 文档？希望有一个免费的并且不需要再连接别的 PDF 库。
+     </para>
+    </question>
+    <answer>
+     <para>
+      有几个选择，例如
+      <link xlink:href="&url.pdf.fpdf;">FPDF</link> 和
+      <link xlink:href="&url.pdf.tcpdf;">TCPDF</link> 模块。
+     </para>
+    </answer>
+   </qandaentry>
 
-    <qandaentry xml:id="faq.using.variables">
-      <question>
-        <para>
-          哪里可以找到所有可用的 PHP 预定义变量的完整列表？
-        </para>
-      </question>
-      <answer>
+   <qandaentry xml:id="faq.using.shorthandbytes">
+    <question>
+     <para>
+      有些 PHP 选项可以接受缩写的字节值，与仅能接受
+      <type>int</type> 字节值相反。都有哪些缩写字节值？
+     </para>
+    </question>
+    <answer>
+     <simpara>
+      可用的选择有 K（对应 Kilobytes），M（对应 Megabytes）和 G（对应 Gigabytes），不区分大小写。其余的都认为是字节。
+      <literal>1M</literal>等于一个 megabyte，即
+      <literal>1048576</literal> 字节。
+      <literal>1K</literal> 等于一个 kilobyte，即
+      <literal>1024</literal> 字节。这些缩写符号可以在 &php.ini; 和
+      <function>ini_set</function> 函数中使用。要注意，数字类型为
+      <type>int</type> 会自动取整，这意味着
+      <literal>0.5M</literal> 与 <literal>0</literal> 是等价的。
+     </simpara>
+     <note>
+      <title>kilobyte 和 kibibyte 的区别</title>
       <para>
-        请阅读手册中的
-        <link linkend="language.variables.predefined">预定义变量</link>
-        一章，该部分的文档已经包含了一部分可以用于你的脚本的预定义变量的列表。可用变量的完整列表（及更多信息）可以通过调用 
-        <function>phpinfo</function>
-        函数来查阅。请务必阅读手册中
-        <link linkend="language.variables.external">来自 PHP 之外的变量</link>
-        一节，这部分文档阐述了外部变量的概念，例如来自 HTML 表单、Cookie 和 URL 的变量。
+       PHP 将一个千字节（kilobyte）描述为等于 1024 字节（bytes），而
+       <acronym>IEC</acronym> 标准则认为这是一个 kibibyte。结论：k 和 K = 1024 bytes.
       </para>
-      </answer>
-    </qandaentry>
-
-
-
-    <qandaentry xml:id="faq.using.freepdf">
-      <question>
-        <para>
-          怎样才能不用非免费的商业库（例如 PDFLib） 来生成 PDF 文档？我想要个免费的并且不需要再连接别的 PDF 库。
-        </para>
-      </question>
-      <answer>
-        <para>有几个选择，例如 
-        <link xlink:href="&url.pdf.fpdf;">FPDF</link> 和
-        <link xlink:href="&url.pdf.tcpdf;">TCPDF</link> 模块。
-      </para>
-      </answer>
-    </qandaentry>
-
-    <qandaentry xml:id="faq.using.shorthandbytes">
-      <question>
-        <para>
-          有些 PHP 选项可以接受缩写的字节值，与仅能接受 
-          <type>int</type> 字节值相反。都有哪些缩写字节值？
-        </para>
-      </question>
-      <answer>
-        <para>
-          可用的选择有 K（对应 Kilobytes），M（对应 Megabytes）和 G（对应 Gigabytes），不区分大小写。其余的都认为是字节。
-          <literal>1M</literal>等于一个 Megabyte，即 
-          <literal>1048576</literal> 字节。
-          <literal>1K</literal> 等于一个 Kilobyte，即 
-          <literal>1024</literal> 字节。这些缩写符号可以在 &php.ini; 和
-          <function>ini_set</function> 函数中使用。要注意，数字类型为
-          <type>int</type> 会自动取整，这意味着
-          <literal>0.5M</literal> 与 <literal>0</literal> 是等价的。
-        </para>
-        <note>
-          <title>kilobyte 和 kibibyte 的区别</title>
-          <para>
-            PHP 将一个千字节（kilobyte）描述为等于 1024 字节（bytes），而
-            <acronym>IEC</acronym> 标准则认为这是一个 kibibyte。结论：k 和 K = 1024 bytes.
-          </para>
-        </note>
-      </answer>
-    </qandaentry>
+     </note>
+    </answer>
+   </qandaentry>
   </qandaset>
-</chapter>
+ </chapter>
 
 <!-- Keep this comment at the end of the file
 Local variables:
