@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 1268a5eebbd09dbc4c4d5272c2bcdc0b035c256c Maintainer: mowangjuanzi Status: ready -->
+<!-- EN-Revision: ae90ecc9328f3abea16a9af69a5f18b24d530832 Maintainer: mowangjuanzi Status: ready -->
 <!-- CREDITS: mowangjuanzi, Luffy -->
 <appendix xml:id="transports" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <title>所支持的套接字传输器列表</title>
@@ -21,6 +21,11 @@
   </simpara>
   <note>
    <simpara>
+    <literal>sslv2://</literal> 和 <literal>sslv3://</literal> 传输器已过时，不应使用。此处列出它们仅为向后兼容。
+   </simpara>
+  </note>
+  <note>
+   <simpara>
     如果没有指定传输器，则假设是 <literal>tcp://</literal>。
    </simpara>
   </note>
@@ -34,8 +39,6 @@
    <listitem><simpara><literal>tcp://www.example.com</literal></simpara></listitem>
    <listitem><simpara><literal>udp://www.example.com</literal></simpara></listitem>
    <listitem><simpara><literal>ssl://www.example.com</literal></simpara></listitem>
-   <listitem><simpara><literal>sslv2://www.example.com</literal></simpara></listitem>
-   <listitem><simpara><literal>sslv3://www.example.com</literal></simpara></listitem>
    <listitem><simpara><literal>tls://www.example.com</literal></simpara></listitem>
   </itemizedlist>
 
@@ -54,7 +57,7 @@
   <note>
    <title>带端口号的 IPv6 数字地址</title>
    <simpara>
-    在上面的第二个例子中，IPv4 和主机名的例子只加了一个冒号和端口号，但 IPv6 的地址被放在方括号中：
+    在上面的第二个例子中，IPv4 和主机名的例子只加了一个冒号和端口号，但 IPv6 的地址放在方括号中：
     <literal>[fe80::1]</literal>。这是为了将 IPv6 地址中的冒号和用来分隔端口号的冒号区别开来。
    </simpara>
   </note>
@@ -65,9 +68,14 @@
   </simpara>
 
   <simpara>
-    <literal>ssl://</literal> 将根据远程服务器的兼容性和参数设置尝试与之建立 SSL V2 或 SSL V3 链接 
-    <literal>sslv2://</literal> 和 <literal>sslv3://</literal> 将明确的选择 SSL V2 或 SSL V3 
-    协议进行连接。
+   <literal>ssl://</literal> 将根据客户端和远程服务器双方的兼容性和参数设置，尝试协商建立安全的 SSL/TLS
+   连接。实际可用的协议由 OpenSSL 配置以及通过 <function>stream_context_create</function>
+   提供的任何选项（例如 <literal>ssl.crypto_method</literal>）决定。
+  </simpara>
+
+  <simpara>
+   SSLv2 和 SSLv3 协议已过时且不安全，强烈建议不要使用。现代版本的 PHP 和 OpenSSL
+   默认不再启用这两个协议。
   </simpara>
  </section>
 
@@ -89,7 +97,7 @@
 
   <simpara>
    Unix 域套接字和 Internet 域套接字不同，不需要端口号。在 
-   <function>fsockopen</function> 中 <parameter>portno</parameter> 参数应被设为 0。
+   <function>fsockopen</function> 中应将 <parameter>portno</parameter> 参数设为 0。
   </simpara>
 
   <note>

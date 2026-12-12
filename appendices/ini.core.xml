@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: a1ab750f296de54d79fe3749d5c9164b0593d803 Maintainer: Avenger Status: ready -->
+<!-- EN-Revision: 775c16fd7824ec73154928c1b5d5a129293e8004 Maintainer: Avenger Status: ready -->
 <!-- CREDITS: mowangjuanzi, Luffy -->
 <section xml:id="ini.core" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
   <title>&php.ini; 核心指令说明</title>
@@ -58,7 +58,7 @@
         <entry><link linkend="ini.disable-classes">disable_classes</link></entry>
         <entry>""</entry>
         <entry>仅为 &php.ini;</entry>
-        <entry></entry>
+        <entry>自 PHP 8.5.0 起移除。</entry>
        </row>
        <row>
         <entry><link linkend="ini.exit-on-timeout">exit_on_timeout</link></entry>
@@ -193,7 +193,7 @@
        <simpara>
         此指令允许禁用某些函数。它接受逗号分隔的函数名列表作为参数。
         从 PHP 8.0.0 开始，禁用函数会删除其定义，允许用户重新定义它。
-        在 PHP 8.0.0 之前，禁用函数只是阻止函数被调用。
+        在 PHP 8.0.0 之前，禁用函数只是阻止调用该函数。
        </simpara>
        <simpara>
         此指令仅能禁用 <link linkend="functions.internal">内置函数</link>。不能影响<link
@@ -202,6 +202,11 @@
        <simpara>
         本指令必须在 &php.ini; 中设置。不能在 &httpd.conf; 中设置。
        </simpara>
+       <warning>
+        <simpara>
+         此指令存在绕过方式，因此不应将其视为共享主机环境中充分的安全措施。
+        </simpara>
+       </warning>
       </listitem>
      </varlistentry>
 
@@ -211,16 +216,22 @@
        <type>string</type>
       </term>
       <listitem>
-       <para>
+       <simpara>
         此指令允许禁用某些类。它接受逗号分隔的类名列表作为参数。
         禁用类只是阻止类的实例化。
-       </para>
-       <para>
+       </simpara>
+       <simpara>
         使用此指令只能禁用内部类。用户定义的类不受影响。
-       </para>
+       </simpara>
        <simpara>
         本指令必须在 &php.ini; 中设置。不能在 &httpd.conf; 中设置。
        </simpara>
+       <warning>
+        <simpara>
+         此指令存在绕过方式，因此不应将其视为共享主机环境中充分的安全措施。
+        </simpara>
+       </warning>
+       &warn.removed.feature-8-5-0;
       </listitem>
      </varlistentry>
 
@@ -387,6 +398,18 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
         <entry><constant>INI_ALL</constant></entry>
         <entry></entry>
        </row>
+       <row>
+        <entry><link linkend="ini.max-memory-limit">max_memory_limit</link></entry>
+        <entry>"-1"</entry>
+        <entry><constant>INI_SYSTEM</constant></entry>
+        <entry>自 PHP 8.5.0 起可用。</entry>
+       </row>
+       <row>
+        <entry><link linkend="ini.memory-hard-limit-percent">memory_hard_limit_percent</link></entry>
+        <entry>&null;</entry>
+        <entry><constant>INI_ALL</constant></entry>
+        <entry>自 PHP 8.5.12、8.4.27、8.3.36 和 8.2.35 起可用。</entry>
+       </row>
       </tbody>
      </tgroup>
     </table>
@@ -406,9 +429,103 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
         设置了允许脚本分配的最大内存量，以字节为单位。这有助于防止写得不好的脚本吃掉服务器上所有可用的内存。请注意，如果不需要内存限制，请将此指令设置为
         <literal>-1</literal>。
        </para>
-       
+       <simpara>
+        自 PHP 8.5.12、8.4.27、8.3.36 和 8.2.35 起，这是一个软限制：在大多数情况下，跨越该限制的内存分配会先完成，然后才引发致命错误，因此进程的内存使用量可能会短暂超过
+        <parameter>memory_limit</parameter>。由
+        <link linkend="ini.memory-hard-limit-percent">memory_hard_limit_percent</link>
+        控制的独立硬限制会约束其可超出多少。
+       </simpara>
+
        &ini.shorthandbytes;
-       
+
+      </listitem>
+     </varlistentry>
+     <varlistentry xml:id="ini.max-memory-limit">
+      <term>
+       <parameter>max_memory_limit</parameter>
+       <type>int</type>
+      </term>
+      <listitem>
+       <simpara>
+        自 PHP 8.5.0 起可用。此仅在启动时生效的设置控制
+        <link linkend="ini.memory-limit">memory_limit</link>
+        在启动时或运行时（例如通过 <function>ini_set</function>）可配置的最大值。将
+        <link linkend="ini.memory-limit">memory_limit</link> 设置为超过
+        <parameter>max_memory_limit</parameter> 的值会产生警告，并将该值截断至上限。设置为
+        <literal>-1</literal>（默认值）表示不施加任何上限。
+       </simpara>
+
+       &ini.shorthandbytes;
+
+      </listitem>
+     </varlistentry>
+     <varlistentry xml:id="ini.memory-hard-limit-percent">
+      <term>
+       <parameter>memory_hard_limit_percent</parameter>
+       <type>int</type>
+      </term>
+      <listitem>
+       <simpara>
+        自 PHP 8.5.12、8.4.27、8.3.36 和 8.2.35 起可用。设置一个硬内存限制，以
+        <link linkend="ini.memory-limit">memory_limit</link> 的百分比表示。例如，当
+        <literal>memory_limit=128M</literal> 且
+        <literal>memory_hard_limit_percent=150</literal> 时，硬限制为
+        <literal>192M</literal>。与
+        <link linkend="ini.memory-limit">memory_limit</link> 不同，永远不会超出硬限制。
+       </simpara>
+       <warning>
+        <simpara>
+         此指令在 2026 年 10 月 21 日的安全版本中引入，修复了两个可能导致未经身份验证的远程代码执行的严重漏洞（CVE-2026-109618、CVE-2026-109619），其中一个通过内存耗尽处理触发。如果无法识别此指令，说明所使用的
+         PHP 版本受这些漏洞影响，必须立即更新。详情参见<link xlink:href="&url.php;archive/2026.php#2026-10-21-5">安全公告</link>。
+        </simpara>
+       </warning>
+       <simpara>
+        当内存分配超过 <link linkend="ini.memory-limit">memory_limit</link>（软限制）时，内存分配仍会继续，引擎到达安全点后才会引发通常的致命错误。通过
+        <function>register_shutdown_function</function> 注册的关闭函数仍会运行。
+       </simpara>
+       <simpara>
+        当内存分配将会超过硬限制时，进程会立即终止，退出状态为
+        <literal>137</literal>。消息会直接写入标准错误流，内容类似如下：
+       </simpara>
+       <screen>
+<![CDATA[
+Hard memory limit of 201326592 bytes exhausted
+]]>
+       </screen>
+       <simpara>
+        该消息不会经过错误处理机制，因此不会传递给错误处理器，也不会写入
+        <link linkend="ini.error-log">error_log</link>。不会再运行任何 PHP
+        代码：引擎会跳过关闭函数、析构函数和输出缓冲处理器。
+       </simpara>
+       <simpara>
+        该值必须为 <literal>100</literal> 或更大，或者为
+        <literal>-1</literal>。
+       </simpara>
+       <simpara>
+        当未设置（默认值）或设置为 <literal>-1</literal> 时，如果
+        <link linkend="ini.memory-limit">memory_limit</link> 为
+        <literal>1G</literal> 或更小，则硬限制是
+        <link linkend="ini.memory-limit">memory_limit</link> 的两倍；否则硬限制是
+        <link linkend="ini.memory-limit">memory_limit</link> 加上
+        <literal>1G</literal>。例如，使用默认的
+        <literal>memory_limit=128M</literal> 时，硬限制为
+        <literal>256M</literal>；而 <literal>memory_limit=4G</literal> 时，硬限制为
+        <literal>5G</literal>。如果将
+        <link linkend="ini.memory-limit">memory_limit</link> 设置为
+        <literal>-1</literal>，则也没有硬限制。
+       </simpara>
+       <caution>
+        <simpara>
+         值为 <literal>100</literal> 会使硬限制等于
+         <link linkend="ini.memory-limit">memory_limit</link>，这会将大多数内存耗尽情况变为进程立即终止，而不是引发致命错误。此时在内存耗尽时，诸如记录日志、释放锁或完成响应之类的关闭阶段工作将永远不会运行。
+        </simpara>
+       </caution>
+       <note>
+        <simpara>
+         由于进程退出时不产生输出，在 PHP-FPM 等多请求环境中，进程管理器会终止处理该请求的工作进程，客户端不会收到来自 PHP 的响应；同时启动一个替代工作进程。退出状态
+         <literal>137</literal> 也是内核 OOM killer 或容器运行时通过 <literal>SIGKILL</literal> 终止进程时报告的状态，因此需要检查标准错误流来区分这些情况。
+        </simpara>
+       </note>
       </listitem>
      </varlistentry>
     </variablelist>
@@ -420,6 +537,27 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
   
   <section xml:id="ini.sect.performance">
    <title>性能调整</title>
+   <simpara>
+    当 PHP 将本地文件系统上的路径解析为绝对路径时（跟随符号链接并移除
+    <literal>.</literal> 和 <literal>..</literal> 组件），会将结果存储在 realpath
+    缓存中。该缓存供 <link linkend="function.include">include</link>
+    和 <link linkend="function.require">require</link>、作用于本地文件的
+    <function>fopen</function> 等文件系统函数以及 <function>realpath</function> 使用。
+   </simpara>
+   <simpara>
+    该缓存属于 PHP 进程，在线程安全构建中属于线程，并且不会在请求结束时清空。条目存在时间超过
+    <link linkend="ini.realpath-cache-ttl">realpath_cache_ttl</link> 秒后就不再使用。成功对本地文件执行
+    <function>unlink</function> 或 <function>rmdir</function>、在同一文件系统内成功执行
+    <function>rename</function>，以及以 <parameter>clear_realpath_cache</parameter> 设置为
+    &true; 且未指定 <parameter>filename</parameter> 调用
+    <function>clearstatcache</function> 后，会清空整个缓存。
+   </simpara>
+   <warning>
+    <simpara>
+     当符号链接发生更改，或在当前 PHP 进程之外删除文件时（例如在部署期间将符号链接切换到新的发布目录），在缓存条目过期或清空缓存之前，PHP
+     无法察觉这些变化。在此之前，PHP 会继续将路径解析到旧目标，<function>realpath</function> 可能返回不存在的路径。
+    </simpara>
+   </warning>
    <para>
     <table>
      <title>性能调整</title>
@@ -482,9 +620,10 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
        <type>int</type>
       </term>
       <listitem>
-       <para>
-        缓存指定文件或目录的真实路径信息的持续时间（以秒为单位）。对于很少改变文件的系统，可以考虑增加该值。
-       </para>
+       <simpara>
+        缓存指定文件或目录的真实路径信息的持续时间（以秒为单位）。对于很少改变文件的系统，可以考虑增加该值。如果设置为
+        <literal>0</literal>，则条目永不过期。
+       </simpara>
       </listitem>
      </varlistentry>
     </variablelist>
@@ -540,7 +679,7 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
         <entry><link linkend="ini.register-argc-argv">register_argc_argv</link></entry>
         <entry>"1"</entry>
         <entry><constant>INI_PERDIR</constant></entry>
-        <entry></entry>
+        <entry>自 PHP 8.5.0 起弃用。</entry>
        </row>
        <row>
         <entry><link linkend="ini.enable-post-data-reading">enable_post_data_reading</link></entry>
@@ -628,7 +767,7 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
        </para>
        <note>
         <para>
-         本指令中的每一个字符都被视为分隔符！
+         本指令将每一个字符都视为分隔符！
         </para>
        </note>
       </listitem>
@@ -708,6 +847,16 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
        <simpara>
         另请参阅<link linkend="features.commandline">命令行</link>。
        </simpara>
+       &warn.deprecated.feature-8-5-0;
+       <note>
+        <simpara>
+         对于非 CLI SAPI，从查询字符串推导 <code>$_SERVER['argc']</code> 和
+         <code>$_SERVER['argv']</code> 的做法已弃用。请设置
+         <literal>register_argc_argv=0</literal>，并在确认用法安全后，改用
+         <varname>$_GET</varname> 或 <code>$_SERVER['QUERY_STRING']</code>
+         获取这些信息。
+        </simpara>
+       </note>
       </listitem>
      </varlistentry>
      
@@ -718,8 +867,9 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
       </term>
       <listitem>
        <simpara>
-        禁用这个选项会导致<emphasis>不会</emphasis>填充 <varname>$_POST</varname> 和 <varname>$_FILES</varname>。读取 postdata 的唯一方法是通过
-        <link linkend="wrappers.php">php://input</link> 流封装协议。这对于代理请求或以高效内存的方式处理 POST 数据很有用。
+        禁用这个选项会导致<emphasis>不会</emphasis>填充 <varname>$_POST</varname> 和
+        <varname>$_FILES</varname>。请求体会原样保留在 <link linkend="wrappers.php">php://input</link>
+        中，可以手动读取或通过 <function>request_parse_body</function> 解析。这对于代理请求或以高效内存的方式处理 POST 数据很有用。
        </simpara>
       </listitem>
      </varlistentry>
@@ -765,8 +915,8 @@ Fatal error: Maximum execution time of 30+2 seconds exceeded (terminated) in Unk
            <row>
             <entry>5.3.4</entry>
             <entry>
-             <parameter>post_max_size</parameter> = 0 will not disable the limit when the content
-             type is application/x-www-form-urlencoded or is not registered with PHP.
+             当内容类型为 application/x-www-form-urlencoded 或未向 PHP 注册时，
+             <parameter>post_max_size</parameter> = 0 不会禁用限制。
             </entry>
            </row>
            <row>
@@ -1108,7 +1258,7 @@ include_path = ".:${USER}/pear/php"
         特殊值 <systemitem class="filesystem">.</systemitem> 表示脚本的工作目录将用作基础目录。然而，这有点危险，因为脚本的工作目录可以很容易地用 <function>chdir</function> 更改。
        </para>
        <para>
-        在 <filename>httpd.conf</filename> 中，<option>open_basedir</option> 可以被关闭（例如对于某些虚拟主机）。就像以<link
+        在 <filename>httpd.conf</filename> 中，可以关闭 <option>open_basedir</option>（例如对于某些虚拟主机）。就像以<link
         linkend="configuration.changes.apache">相同方式</link>使用“<literal>php_admin_value open_basedir none</literal>”的其它任何配置指令。
        </para>
        <para>
@@ -1135,6 +1285,15 @@ include_path = ".:${USER}/pear/php"
          使用 open_basedir 会将 <link linkend="ini.realpath-cache-size">realpath_cache_size</link> 设置为 <literal>0</literal>，从而<emphasis>禁用</emphasis> realpath 缓存。
         </para>
        </note>
+       <warning>
+        <simpara>
+         <option>open_basedir</option> 不会限制对 Unix 域套接字的访问。诸如
+         <function>stream_socket_client</function> 和
+         <function>fsockopen</function> 之类的 PHP 套接字函数可以连接到 Unix 套接字路径（例如
+         <filename>unix:///var/run/docker.sock</filename>），不受
+         <option>open_basedir</option> 设置的影响。
+        </simpara>
+       </warning>
        <caution>
         <para>
          <literal>open_basedir</literal> 只是额外的安全保障，并不全面，因此在需要安全性时并不能依赖它。
@@ -1526,10 +1685,7 @@ include_path = ".:${USER}/pear/php"
       </term>
       <listitem>
        <para>
-        If turned on, database connection functions that specify default values
-        will use those values in place of any user-supplied arguments. For details
-        on the default values, see the documentation for the relevant connection
-        functions.
+        如果开启，指定了默认值的数据库连接函数会使用这些默认值代替用户提供的参数。有关默认值的详情，参见相关连接函数的文档。
        </para>
        <warning>
         <simpara>
