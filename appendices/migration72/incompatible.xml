@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 8859c8b96cd9e80652813f7bcf561432a5e9f934 Maintainer: avenger Status: ready -->
+<!-- EN-Revision: 86489832fab924a8c07fedf337ecd46ec85be83e Maintainer: avenger Status: ready -->
 <!-- CREDITS: Luffy, mowangjuanzi -->
 <sect1 xml:id="migration72.incompatible">
  <title>不向下兼容的变更</title>
@@ -56,7 +56,7 @@ var_dump(
    <screen>
 <![CDATA[
 object(stdClass)#1 (1) {
-  ["0"]=>    // 现在是字符串 key，而不是整数 key
+  ["0"]=>    // 现在是字符串属性名，而不是整数属性名
   int(1)
 }
 int(1)
@@ -78,7 +78,8 @@ int(1)
 $obj = new class {
     public function __construct()
     {
-        $this->{0} = 1;
+        $this->{0} = 1; // 属性以字符串名称存储，
+                        // 即使使用整数名称初始化也是如此
     }
 };
 $arr = (array) $obj;
@@ -260,10 +261,12 @@ int(2)
  <sect2 xml:id="migration72.incompatible.array-unique">
   <title>带 <constant>SORT_STRING</constant> 的 <function>array_unique</function></title>
 
-  <para>
-   带 <constant>SORT_STRING</constant> 的
-   <function>array_unique</function>，之前复制数组并删除唯一元素（之后不会打包元素），但现在通过添加唯一元素来构建新数组。这可能会导致不同的数字索引。
-  </para>
+  <simpara>
+   带 <constant>SORT_STRING</constant> 的 <function>array_unique</function>
+   通过将唯一元素添加到新数组来构建返回的数组；以前则是对输入进行复制，再移除其中不唯一的元素。两者在相同的
+   key 下保存相同的元素，但如果在移除的元素中包含整数 key
+   最大的元素，则追加到返回数组的元素所生成的索引，将与输入本来会生成的索引不同。
+  </simpara>
  </sect2>
 
  <sect2 xml:id="migration72.incompatible.bcmod-and-floats">

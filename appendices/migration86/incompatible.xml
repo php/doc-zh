@@ -1,0 +1,716 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EN-Revision: d4ec626e80bf919b8b8e862bdd6cc698c6c983a1 Maintainer: mowangjuanzi Status: ready -->
+<sect1 xml:id="migration86.incompatible" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <title>不向后兼容的变更</title>
+
+ <sect2 xml:id="migration86.incompatible.core">
+  <title>PHP 核心</title>
+
+  <sect3 xml:id="migration86.incompatible.core.foreach-by-reference">
+   <title>数组压缩后以引用方式遍历的 foreach</title>
+
+   <simpara>
+    数组压缩（compaction）后，以引用方式遍历的 <link linkend="control-structures.foreach">foreach</link>
+    循环现在可能会访问此前跳过的元素。写时复制期间，指向已删除元素的内部指针现在会移动到下一个仍然存在的元素。
+   </simpara>
+
+  </sect3>
+
+  <sect3 xml:id="migration86.incompatible.core.magic-property-isset">
+   <title>魔术属性上的 null 合并和 <function>empty</function></title>
+
+   <simpara>
+    对魔术属性使用 <literal>??</literal> 和 <function>empty</function> 时，如果
+    <link linkend="object.isset">__isset()</link> 已通过写入属性表使该属性实际存在，则不再调用
+    <link linkend="object.get">__get()</link>。直接返回刚写入的值。直接应用于该属性的
+    <function>isset</function> 不受影响；诸如 <literal>isset($o-&gt;p['k'])</literal>
+    这样的嵌套形式与 <literal>??</literal> 走相同的路径。
+   </simpara>
+
+   <informalexample>
+    <programlisting role="php">
+<![CDATA[
+<?php
+#[\AllowDynamicProperties]
+class Example
+{
+    public function __isset(string $name): bool
+    {
+        $this->$name = 'from __isset()';
+        return true;
+    }
+
+    public function __get(string $name): string
+    {
+        return 'from __get()';
+    }
+}
+
+$example = new Example();
+var_dump($example->foo ?? 'default');
+// 自 PHP 8.6.0 起：string(14) "from __isset()"
+// PHP 8.6.0 之前：string(12) "from __get()"
+]]>
+    </programlisting>
+   </informalexample>
+
+  </sect3>
+
+  <sect3 xml:id="migration86.incompatible.core.array-intersect">
+   <title><function>array_intersect</function> 中的字符串转换</title>
+
+   <simpara>
+    带有至少两个数组的 <function>array_intersect</function> 现在在扫描输入时就将值转换为字符串，而不是在排序比较期间转换。这会改变转换警告和
+    <link linkend="object.tostring">__toString()</link> 调用的次数和顺序，改变会触发哪个转换异常，以及有状态
+    <link linkend="object.tostring">__toString()</link> 实现的结果。在检查空数组或转换值之前会先验证参数类型，因此无效的后续参数可以抑制较早数组的转换副作用。如果任一输入数组为空，则不转换值。
+   </simpara>
+
+  </sect3>
+
+  <sect3 xml:id="migration86.incompatible.core.trim-form-feed">
+   <title>默认去除换页符</title>
+
+   <simpara>
+    换页符（<literal>\f</literal>）现在已添加到 <function>trim</function>、<function>rtrim</function> 和 <function>ltrim</function> 的默认去除字符中。
+    <!-- RFC: https://wiki.php.net/rfc/trim_form_feed -->
+   </simpara>
+
+   <informalexample>
+    <programlisting role="php">
+<![CDATA[
+<?php
+var_dump(trim("\f hello \f"));
+// 自 PHP 8.6.0 起：string(5) "hello"
+// PHP 8.6.0 之前：string(9) "\f hello \f"
+]]>
+    </programlisting>
+   </informalexample>
+
+  </sect3>
+
+  <sect3 xml:id="migration86.incompatible.core.new-value-errors">
+   <title>参数无效时的新错误</title>
+
+   <para>
+    以下函数现在在传入无效的 flag 或模式值时抛出 <exceptionname>ValueError</exceptionname>。
+
+    <simplelist>
+     <member><function>array_filter</function> (<parameter>mode</parameter>)</member>
+     <member><function>array_change_key_case</function> (<parameter>case</parameter>)</member>
+     <member><function>pathinfo</function> (<parameter>flags</parameter>)</member>
+     <member><function>scandir</function> (<parameter>sorting_order</parameter>)</member>
+    </simplelist>
+   </para>
+
+   <para>
+    以下函数现在在传入的参数包含 <literal>NUL</literal> 字节时抛出 <exceptionname>ValueError</exceptionname>。
+
+    <simplelist>
+     <member><function>getenv</function> 和 <function>putenv</function>（第一个参数）</member>
+     <member><function>dl</function> (<parameter>extension_filename</parameter>)</member>
+     <member><function>openlog</function> (<parameter>prefix</parameter>)</member>
+     <member><function>parse_str</function> (<parameter>string</parameter>)</member>
+     <member><function>proc_open</function> (<parameter>cwd</parameter>)</member>
+    </simplelist>
+   </para>
+
+   <para>
+    以下函数现在对超出范围的值抛出 <exceptionname>ValueError</exceptionname>，而不是静默地将其限制在范围内或允许其溢出。
+
+    <simplelist>
+     <member>
+      <function>number_format</function>，当 <parameter>decimals</parameter>
+      超出整数范围时。
+     </member>
+     <member>
+      <function>sleep</function>，当 <parameter>seconds</parameter> 大于
+      <literal>UINT_MAX</literal>，或在 Windows 上大于 <literal>UINT_MAX / 1000</literal> 时。
+     </member>
+     <member>
+      <function>usleep</function>，当 <parameter>microseconds</parameter>
+      大于 <literal>UINT_MAX</literal> 时。
+     </member>
+    </simplelist>
+   </para>
+
+   <simpara>
+    <function>linkinfo</function> 现在在 <parameter>path</parameter> 参数为空时抛出 <exceptionname>ValueError</exceptionname>。
+   </simpara>
+
+   <simpara>
+    <function>setlocale</function> 现在在 locale 名称包含 <literal>NUL</literal> 字节时抛出
+    <exceptionname>ValueError</exceptionname>，而不是静默地截断它。现在只有
+    <parameter>locales</parameter> 参数接受数组。将数组作为后续的可变参数 locale 参数传入现在会抛出
+    <exceptionname>TypeError</exceptionname>。当 <parameter>locales</parameter> 为数组时传入任何额外的 locale 参数现在会抛出
+    <exceptionname>ArgumentCountError</exceptionname>。
+   </simpara>
+
+   <para>
+    以下函数现在在 <parameter>filename</parameter> 参数包含 <literal>NUL</literal> 字节时抛出
+    <exceptionname>ValueError</exceptionname>。
+
+    <simplelist>
+     <member><function>fileperms</function></member>
+     <member><function>fileinode</function></member>
+     <member><function>filesize</function></member>
+     <member><function>fileowner</function></member>
+     <member><function>filegroup</function></member>
+     <member><function>fileatime</function></member>
+     <member><function>filemtime</function></member>
+     <member><function>filectime</function></member>
+     <member><function>filetype</function></member>
+     <member><function>is_writable</function></member>
+     <member><function>is_readable</function></member>
+     <member><function>is_executable</function></member>
+     <member><function>is_file</function></member>
+     <member><function>is_dir</function></member>
+     <member><function>is_link</function></member>
+     <member><function>file_exists</function></member>
+     <member><function>lstat</function></member>
+     <member><function>stat</function></member>
+    </simplelist>
+   </para>
+
+  </sect3>
+
+  <sect3 xml:id="migration86.incompatible.core.imprecise-number-conversion">
+   <title>数字转换不精确时的通知</title>
+
+   <simpara>
+    <function>base_convert</function>、<function>bindec</function>、<function>hexdec</function> 和
+    <function>octdec</function> 现在在无法精确转换指定数字时发出通知。
+   </simpara>
+
+  </sect3>
+
+  <sect3 xml:id="migration86.incompatible.core.unpack-endianness">
+   <title><function>unpack</function> 格式名称中的字节序修饰符</title>
+
+   <simpara>
+    <function>unpack</function> 现在将紧跟在格式代码之后的 <literal>&lt;</literal> 或
+    <literal>&gt;</literal> 读取为字节序修饰符，而不是元素名称的第一个字符。诸如
+    <literal>"s&lt;value"</literal> 这样的格式现在产生 key <literal>"value"</literal>，而不是
+    <literal>"&lt;value"</literal>，并且 <literal>"C&gt;name"</literal> 会抛出
+    <exceptionname>ValueError</exceptionname>，因为 <literal>C</literal> 格式代码不接受字节序修饰符。以这些字符开头的名称在带有重复次数时不受影响，如
+    <literal>"s1&lt;value"</literal>。另请参阅<link linkend="migration86.new-features.core.pack-unpack-endianness">新的字节序修饰符</link>。
+    <!-- RFC: https://wiki.php.net/rfc/pack-unpack-endianness-signed-integers-support -->
+   </simpara>
+
+   <informalexample>
+    <programlisting role="php">
+<![CDATA[
+<?php
+var_dump(unpack('s<value', "\x01\x00"));
+// 自 PHP 8.6.0 起：["value" => 1]
+// PHP 8.6.0 之前：["<value" => 1]
+]]>
+    </programlisting>
+   </informalexample>
+
+  </sect3>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.com">
+  <title>COM</title>
+
+  <simpara>
+   现在无法再克隆 <classname>variant</classname> 对象，因为克隆行为的定义不明确。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.curl">
+  <title>cURL</title>
+
+  <simpara>
+   通过 <constant>CURLOPT_READFUNCTION</constant> 注册的回调现在在返回除 <literal>0</literal>、
+   <constant>CURL_READFUNC_ABORT</constant> 或 <constant>CURL_READFUNC_PAUSE</constant> 之外的整数时抛出
+   <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.dom">
+  <title>DOM</title>
+
+  <simpara>
+   此前文档中说明为只读的属性（例如 <property>DOMNode::$nodeType</property>、
+   <property>DOMDocument::$xmlEncoding</property>、<property>DOMEntity::$actualEncoding</property>、
+   <property>DOMEntity::$encoding</property>、<property>DOMEntity::$version</property>）现在使用<link linkend="language.oop5.visibility-members-aviz">不对称可见性</link>（<code>public private(set)</code>）声明。从类外部写入它们现在会抛出
+   <quote>Cannot modify private(set) property <replaceable>class</replaceable>::$<replaceable>prop</replaceable> from global scope</quote>，而不是此前的 readonly 修改错误。
+   <methodname>ReflectionProperty::isWritable</methodname> 也会准确报告这些属性的可写性。
+  </simpara>
+
+  <simpara>
+   访问 <classname>Dom\DtdNamedNodeMap</classname> 对象时，负整数索引现在返回 &null;，而不是返回第一个节点；在整数索引大于
+   <literal>INT_MAX</literal> 时抛出 <exceptionname>ValueError</exceptionname>，而不是回绕为更小的索引。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.fileinfo">
+  <title>Fileinfo</title>
+
+  <simpara>
+   TrueType 字体现在检测为 <literal>font/ttf</literal>，而不是 <literal>font/sfnt</literal>。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.ftp">
+  <title>FTP</title>
+
+  <simpara>
+   <function>ftp_nb_fget</function>、<function>ftp_nb_fput</function>、<function>ftp_nb_get</function> 和
+   <function>ftp_nb_put</function> 现在在连接已处于传输状态时抛出 <exceptionname>Error</exceptionname>，而不是发出警告并返回 &false;。
+   <function>ftp_close</function> 在相同情况下已经会抛出异常。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.gd">
+  <title>GD</title>
+
+  <simpara>
+   <function>imagesetstyle</function>、<function>imagefilter</function> 和 <function>imagecrop</function>
+   会校验其数组参数的类型和值，并相应地抛出 <exceptionname>TypeError</exceptionname> 或
+   <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <function>imageaffinematrixget</function> 现在对 <parameter>options</parameter> 参数强制执行文档中记录的
+   <type class="union"><type>array</type><type>float</type></type> 类型，包括相应的弱类型和严格类型行为。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.gmp">
+  <title>GMP</title>
+
+  <simpara>
+   <function>gmp_fact</function> 现在在 <parameter>num</parameter> 无法用 unsigned long 表示时抛出
+   <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <function>gmp_pow</function>、<function>gmp_binomial</function>、<function>gmp_root</function> 和
+   <function>gmp_rootrem</function> 现在在其第二个参数无法用 unsigned long 表示时抛出
+   <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <classname>GMP</classname> 对象上的移位运算符（<literal>&lt;&lt;</literal>、<literal>&gt;&gt;</literal>）和幂运算符（<literal>**</literal>）现在在
+   <classname>GMP</classname> 类型的右操作数超出 unsigned long 范围时抛出
+   <exceptionname>ValueError</exceptionname>，而不是静默地截断它们。
+  </simpara>
+
+  <simpara>
+   <classname>GMP</classname> 整数字符串解析现在对包含 <literal>NUL</literal> 字节的字符串抛出
+   <exceptionname>ValueError</exceptionname>，而不是静默地截断它们。
+  </simpara>
+
+  <simpara>
+   <function>gmp_powm</function> 在模数为零时抛出的 <exceptionname>DivisionByZeroError</exceptionname> 的消息现在包含函数名和参数索引（<parameter>modulus</parameter>）。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.intl">
+  <title>Intl</title>
+
+  <simpara>
+   向接受时区对象或字符串的 Intl <acronym>API</acronym> 传递不可转换为字符串的对象作为时区，现在会抛出
+   <exceptionname>TypeError</exceptionname> 而不是 <exceptionname>Error</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <methodname>IntlIterator::current</methodname> 现在在迭代器尚未定位时或迭代器变为无效后返回 &null;，而不是暴露未定义的值。
+  </simpara>
+
+  <simpara>
+   <methodname>IntlBreakIterator::getLocale</methodname> 现在在类型既不是 <constant>Locale::ACTUAL_LOCALE</constant> 也不是
+   <constant>Locale::VALID_LOCALE</constant> 时抛出 <exceptionname>ValueError</exceptionname>，而不是返回 &false;。
+  </simpara>
+
+  <simpara>
+   <methodname>MessageFormatter::parse</methodname> 和
+   <methodname>MessageFormatter::parseMessage</methodname> 现在在 64 位平台上解析整数值时返回
+   <constant>PHP_INT_MIN</constant> 作为 <type>int</type>，而不是 <type>float</type>。
+  </simpara>
+
+  <simpara>
+   <methodname>IntlBreakIterator::getPartsIterator</methodname> 的 <parameter>type</parameter> 参数已从 <type>string</type> 改为
+   <type>int</type>，以匹配底层实现。
+  </simpara>
+
+  <simpara>
+   <methodname>UConverter::transcode</methodname> 现在拒绝长度超过 127 字节的 <literal>from_subst</literal> 和
+   <literal>to_subst</literal> 选项值，而不是在将其传递给 <acronym>ICU</acronym> 之前静默地截断到 127 字节。
+  </simpara>
+
+  <simpara>
+   <methodname>ResourceBundle::get</methodname> 和 <function>resourcebundle_get</function> 现在对禁用回退的资源查找使用
+   <quote>without fallback to <replaceable>locale</replaceable></quote> 报告，而不是格式错误的
+   <quote>without fallback from to <replaceable>locale</replaceable></quote>。
+  </simpara>
+
+  <simpara>
+   <methodname>IntlDateFormatter::parse</methodname>/<function>datefmt_parse</function> 和
+   <methodname>IntlDateFormatter::localtime</methodname>/<function>datefmt_localtime</function>
+   现在在 <parameter>offset</parameter> 参数不是 <type>int</type> 类型时抛出
+   <exceptionname>TypeError</exceptionname>，而不是静默地转换该值。
+  </simpara>
+
+  <simpara>
+   <methodname>Collator::sort</methodname>、<function>collator_sort</function>、<methodname>Collator::asort</methodname> 和
+   <function>collator_asort</function> 现在通过 intl 错误机制报告比较期间的 <acronym>UTF-8</acronym>/<acronym>UTF-16</acronym>
+   转换失败，并返回 &false;。启用 <link linkend="ini.intl.use-exceptions">intl.use_exceptions</link> 时，这些失败会抛出
+   <exceptionname>IntlException</exceptionname>。此前，这些路径会发出警告并将值作为空字符串进行比较。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.mbstring">
+  <title>MBString</title>
+
+  <simpara>
+   Unicode 数据表已更新至 Unicode 18.0。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.pcntl">
+  <title>PCNTL</title>
+
+  <simpara>
+   <function>pcntl_alarm</function> 现在在 <parameter>seconds</parameter> 参数小于零或大于平台的
+   <literal>UINT_MAX</literal> 时抛出 <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <function>pcntl_exec</function> 现在在 <parameter>args</parameter> 参数不是 list 类型的数组时抛出
+   <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.pcre">
+  <title>PCRE</title>
+
+  <simpara>
+   <function>preg_grep</function> 现在在发生 <acronym>PCRE</acronym> 执行错误（例如带有 <literal>u</literal> 修饰符的格式错误
+   <acronym>UTF-8</acronym> 输入）时返回 &false;，而不是部分数组。这与其它 <literal>preg_*</literal> 函数一致。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.pdo-pgsql">
+  <title>PDO_PGSQL</title>
+
+  <simpara>
+   当使用持久连接的最后一个 <classname>PDO</classname> 对象销毁时，通过 <literal>SET</literal>
+   更改的设置、临时表以及其它会话状态现在会重置。通过 <literal>PREPARE</literal> 创建的预处理语句会保留。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.pgsql">
+  <title>PGSQL</title>
+
+  <simpara>
+   当 <function>pg_fetch_object</function> 为没有构造函数的类提供非空的
+   <parameter>constructor_args</parameter> 时，<exceptionname>ValueError</exceptionname> 现在会指向
+   <parameter>constructor_args</parameter> 参数，而不是 <parameter>class</parameter>。请求的类不可实例化（抽象类、接口、枚举）时引发的错误现在会在抓取该行之前抛出。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.phar">
+  <title>Phar</title>
+
+  <simpara>
+   <methodname>Phar::mungServer</methodname> 现在在数组包含
+   <literal>REQUEST_URI</literal>、<literal>PHP_SELF</literal>、<literal>SCRIPT_NAME</literal> 或
+   <literal>SCRIPT_FILENAME</literal> 之外的字符串时抛出
+   <exceptionname>PharException</exceptionname>，而不是静默忽略。
+  </simpara>
+
+  <simpara>
+   <methodname>Phar::addEmptyDir</methodname> 现在除了拒绝 <literal>".phar"</literal> 路径外，还拒绝
+   <literal>"/.phar"</literal> 路径，并对通过该形式创建保留的 <literal>".phar"</literal>
+   特殊目录（magic directory）的尝试抛出相同的 <exceptionname>BadMethodCallException</exceptionname>。并非该特殊目录、仅共享 <literal>".phar"</literal>
+   前缀的名称现在按普通目录处理。
+  </simpara>
+
+  <simpara>
+   仅当 <literal>".phar"</literal> 作为扩展名出现在路径的文件名部分时，包含该文件才会自动按 Phar 归档处理。此前，它可能出现在目录名中，或作为
+   <literal>".pharma"</literal> 这样的扩展名的一部分出现。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.session">
+  <title>Session</title>
+
+  <simpara>
+   将 <link linkend="ini.session.cookie-path">session.cookie_path</link>、
+   <link linkend="ini.session.cookie-domain">session.cookie_domain</link> 或
+   <link linkend="ini.session.cache-limiter">session.cache_limiter</link> 设置为包含 <literal>NUL</literal> 字节的值现在会发出警告，并保持该设置不变。此前，
+   PHP 会静默接受 <literal>NUL</literal> 字节：对 <literal>cookie_path</literal> 和 <literal>cookie_domain</literal>
+   而言，这导致 <acronym>SAPI</acronym> 丢弃 <literal>Set-Cookie</literal> 头；对 <literal>cache_limiter</literal>
+   而言，值在 <literal>NUL</literal> 字节处静默截断。
+  </simpara>
+
+  <simpara>
+   <function>session_module_name</function> 现在在 <parameter>name</parameter> 是包含 <literal>NUL</literal> 字节的字符串时抛出
+   <exceptionname>ValueError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <function>session_encode</function> 现在对空会话返回空字符串，而不是 &false;。现在只有在会话数据无法编码时才返回 &false;。这主要发生在默认序列化处理程序中某个 key
+   包含管道符（<literal>|</literal>）字符时。
+  </simpara>
+
+  <simpara>
+   启用 <link linkend="ini.session.lazy-write">session.lazy_write</link> 且会话处理程序实现
+   <interfacename>SessionUpdateTimestampHandlerInterface</interfacename> 时，读取为空且在写入时仍为空的会话现在会触发
+   <methodname>SessionUpdateTimestampHandlerInterface::updateTimestamp</methodname>，而不是
+   <methodname>SessionHandlerInterface::write</methodname>。此前，由于 <function>session_encode</function>
+   返回 &false;，空会话总是调用 <methodname>SessionHandlerInterface::write</methodname>，从而绕过了 lazy_write 比较。依赖以空数据调用
+   <methodname>SessionHandlerInterface::write</methodname>（例如为了销毁会话）的自定义会话处理程序应在自己的
+   <methodname>SessionUpdateTimestampHandlerInterface::updateTimestamp</methodname> 方法中实现相同的逻辑。
+  </simpara>
+
+  <para>
+   三项 session INI 设置的默认值已更改，以便在默认配置下即提供安全行为：
+   <!-- RFC: https://wiki.php.net/rfc/session_security_defaults -->
+
+   <simplelist>
+    <member>
+     <link linkend="ini.session.use-strict-mode">session.use_strict_mode</link>
+     现在为 <literal>1</literal>（原为 <literal>0</literal>）。严格模式会拒绝未初始化的会话 ID，缓解会话固定攻击。对于此前依赖接受外部提供、但在存储中没有对应条目的 ID 的自定义会话处理程序，必须实现
+     <methodname>SessionUpdateTimestampHandlerInterface::validateId</methodname>
+     和 <methodname>SessionIdInterface::create_sid</methodname>，或显式将 session.use_strict_mode 设置为 <literal>0</literal>。
+    </member>
+    <member>
+     <link linkend="ini.session.cookie-httponly">session.cookie_httponly</link>
+     现在为 <literal>1</literal>（原为 <literal>0</literal>）。JavaScript 不能再通过
+     <literal>document.cookie</literal> 访问会话 cookie。从 JavaScript 读取会话 cookie 的应用程序必须将 session.cookie_httponly 显式设置为 <literal>0</literal>。
+    </member>
+    <member>
+     <link linkend="ini.session.cookie-samesite">session.cookie_samesite</link>
+     现在为 <literal>"Lax"</literal>（原来未设置）。现在，除使用安全 <acronym>HTTP</acronym>
+     方法的顶层导航外，跨站请求不再附带会话 cookie。依赖在跨站 POST 提交时发送会话 cookie 的应用程序必须显式将其设置为 <literal>"None"</literal>
+     （同时将 <link linkend="ini.session.cookie-secure">session.cookie_secure</link>
+     设置为 <literal>1</literal>）。
+    </member>
+   </simplelist>
+  </para>
+
+  <simpara>
+   <methodname>SessionHandler::validateId</methodname> 已添加，并委托给配置的保存处理程序。声明
+   <methodname>SessionHandler::validateId</methodname> 但未声明返回类型的子类现在会针对暂定
+   <type>bool</type> 返回类型发出弃用通知。覆盖 <methodname>SessionHandler::open</methodname> 而不调用 <code>parent::open()</code>
+   的子类保持其之前的行为，并在验证 ID 时发出警告。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.shmop">
+  <title>Shmop</title>
+
+  <simpara>
+   <function>shmop_open</function> 现在在 <parameter>key</parameter> 参数超出平台的 <literal>key_t</literal>
+   范围时抛出 <exceptionname>ValueError</exceptionname>，而不是将截断的 key 传给操作系统。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.simplexml">
+  <title>SimpleXML</title>
+
+  <simpara>
+   <methodname>SimpleXMLElement::__construct</methodname> 现在在 <parameter>data</parameter> 参数包含 <literal>NUL</literal>
+   字节时抛出 <exceptionname>ValueError</exceptionname>，与 <function>simplexml_load_file</function> 一致。启用
+   <parameter>dataIsURL</parameter> 时，以前会在第一个 <literal>NUL</literal>
+   字节处截断路径。未设置时，字符串会传给 libxml，在当前版本上使用默认选项会拒绝 <literal>NUL</literal>
+   字节，但在较旧版本上以及 <constant>LIBXML_RECOVER</constant> 下会接受截断后的文档。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.soap">
+  <title>SOAP</title>
+
+  <simpara>
+   <classname>SoapClient</classname> 和 <classname>SoapServer</classname> 的 <literal>"classmap"</literal>
+   选项现在拒绝包含整数 key 的数组。此前可能会接受以整数为 key 的稀疏数组以及 key 混合的数组。
+   <classname>SoapClient</classname> 现在对非数组的 <literal>"classmap"</literal> 选项抛出
+   <exceptionname>TypeError</exceptionname>，对包含整数 key 的数组抛出
+   <exceptionname>ValueError</exceptionname>，即使在禁用 <literal>"exceptions"</literal> 选项时也是如此。
+  </simpara>
+
+  <simpara>
+   <acronym>WSDL</acronym>/<acronym>XML</acronym> Schema 解析现在会拒绝出现次数约束（occurrence constraint）和整数限制面（restriction facet）中超出范围的整数值。负的 <literal>minOccurs</literal> 和 <literal>maxOccurs</literal> 值也会一并拒绝。
+  </simpara>
+
+  <simpara>
+   SOAP 编码错误现在会在错误消息中报告受影响的类型或失败的操作，而不是通用的
+   <quote>Encoding: Violation of encoding rules</quote> 消息。比较确切消息的代码可能需要更新。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.sockets">
+  <title>Sockets</title>
+
+  <simpara>
+   使用 <constant>SO_ATTACH_REUSEPORT_CBPF</constant> 的 <function>socket_set_option</function> 现在要求
+   <type>int</type> 类型的 <parameter>value</parameter> 和 <constant>SOL_SOCKET</constant> 的 <parameter>level</parameter>。传入任何其它值类型都会抛出
+   <exceptionname>TypeError</exceptionname>，而不是进行强制转换；传入任何其它 level 都会发出警告并返回 &false;。
+  </simpara>
+
+  <simpara>
+   使用 <constant>SO_ATTACH_REUSEPORT_CBPF</constant> 且 <parameter>value</parameter> 为 <literal>0</literal> 的
+   <function>socket_set_option</function> 现在通过 <constant>SO_DETACH_REUSEPORT_BPF</constant> 分离 reuseport 过滤器。它以前使用 <constant>SO_DETACH_BPF</constant>，即
+   <constant>SO_DETACH_FILTER</constant> 的别名，这会使 reuseport 程序保持附加状态。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.sodium">
+  <title>Sodium</title>
+
+  <simpara>
+   密码散列函数 <function>sodium_crypto_pwhash</function>、<function>sodium_crypto_pwhash_str</function>、
+   <function>sodium_crypto_pwhash_scryptsalsa208sha256</function> 和
+   <function>sodium_crypto_pwhash_scryptsalsa208sha256_str</function> 现在在参数超出范围时抛出
+   <exceptionname>ValueError</exceptionname>，而不是 <exceptionname>SodiumException</exceptionname>，例如
+   <parameter>opslimit</parameter> 或 <parameter>memlimit</parameter> 低于文档中记录的最小值。libsodium 内部失败时仍会抛出 <exceptionname>SodiumException</exceptionname>。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.spl">
+  <title>SPL</title>
+
+  <simpara>
+   在 <methodname>SplObjectStorage::getHash</methodname> 的实现中，不再可以修改任何 <classname>SplObjectStorage</classname> 实例。尝试这样做现在会抛出 <exceptionname>Error</exceptionname>。
+  </simpara>
+
+  <simpara>
+   如果此前没有 <methodname>SplFileObject::current</methodname> 调用缓存过某一行，
+   <methodname>SplFileObject::next</methodname> 现在会推进 stream。随后的
+   <methodname>SplFileObject::current</methodname> 调用返回新行，而不是上一行。
+  </simpara>
+
+  <simpara>
+   <methodname>SplFileObject::fgets</methodname> 不再为后续的 <methodname>SplFileObject::current</methodname> 调用缓存返回的行。
+   <methodname>SplFileObject::current</methodname> 现在从当前 stream 位置重新读取，而不是返回 <methodname>SplFileObject::fgets</methodname>
+   刚刚返回的行。
+  </simpara>
+
+  <simpara>
+   越过 <acronym>EOF</acronym> 的 <methodname>SplFileObject::next</methodname> 不再无限制地递增
+   <methodname>SplFileObject::key</methodname>。越过 <acronym>EOF</acronym> 的 <methodname>SplFileObject::seek</methodname>
+   现在产生与 <classname>SplTempFileObject</classname> 相同的 <methodname>SplFileObject::key</methodname> 值；两者以前返回不同的值。
+  </simpara>
+
+  <simpara>
+   <methodname>DirectoryIterator::key</methodname> 现在返回
+   <type class="union"><type>int</type><type>string</type></type>，而
+   <methodname>DirectoryIterator::current</methodname> 返回
+   <type class="union"><type>string</type><type>SplFileInfo</type><type>static</type></type>。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.sysvshm">
+  <title>Sysvshm</title>
+
+  <simpara>
+   <function>shm_attach</function> 现在在 <parameter>key</parameter> 参数超出平台的 <literal>key_t</literal>
+   范围时抛出 <exceptionname>ValueError</exceptionname>，而不是将截断的 key 传给操作系统。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.uri">
+  <title>URI</title>
+
+  <simpara>
+   <methodname>Uri\WhatWg\Url::__construct</methodname> 现在在 URL 处理抛出异常时将
+   <parameter>softErrors</parameter> 设置为空数组，而不是保留其值。
+   URL 验证错误仍可在 <property>Uri\WhatWg\InvalidUrlException::$errors</property> 属性中获取。
+  </simpara>
+
+  <simpara>
+   <methodname>Uri\WhatWg\Url::__construct</methodname>、
+   <methodname>Uri\WhatWg\Url::parse</methodname>、<literal>Uri\WhatWg\Url::with*()</literal> 方法以及
+   <methodname>Uri\WhatWg\UrlBuilder::build</methodname> 现在按检测到验证错误的顺序报告它们。与 PHP 8.5 相比，这会颠倒多个错误的顺序。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.zip">
+  <title>Zip</title>
+
+  <simpara>
+   <methodname>ZipArchive::extractTo</methodname> 现在在 <parameter>files</parameter>
+   参数中有一个或多个条目不是字符串时抛出 <exceptionname>TypeError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <methodname>ZipArchive::addGlob</methodname> 和 <methodname>ZipArchive::addPattern</methodname> 现在在
+   <literal>"remove_all_path"</literal> 选项不是 <type>bool</type> 类型时，或在
+   <literal>"comp_method"</literal>、<literal>"comp_flags"</literal> 或 <literal>"enc_method"</literal>
+   选项不是 <type>int</type> 类型（数字字符串会自动转换为 int）时抛出 <exceptionname>TypeError</exceptionname>，而不是发出警告。
+  </simpara>
+
+  <simpara>
+   序列化或反序列化 <classname>ZipArchive</classname> 现在会抛出 <exceptionname>Exception</exceptionname>。子类可以覆盖
+   <link linkend="object.serialize">__serialize()</link> 和
+   <link linkend="object.unserialize">__unserialize()</link> 以便通过
+   <methodname>ZipArchive::closeString</methodname> 和 <methodname>ZipArchive::openString</methodname> 实现往返（round-trip）。
+  </simpara>
+
+ </sect2>
+
+ <sect2 xml:id="migration86.incompatible.zlib">
+  <title>Zlib</title>
+
+  <simpara>
+   <function>deflate_init</function> 现在在选项 <literal>"level"</literal>、<literal>"memory"</literal>、
+   <literal>"window"</literal> 或 <literal>"strategy"</literal> 的值不是 <type>int</type> 类型时抛出
+   <exceptionname>TypeError</exceptionname>。
+  </simpara>
+
+  <simpara>
+   <function>inflate_init</function> 现在在选项 <literal>"window"</literal> 的值不是 <type>int</type> 类型时抛出
+   <exceptionname>TypeError</exceptionname>。
+  </simpara>
+
+ </sect2>
+
+</sect1>
+<!-- Keep this comment at the end of the file
+Local variables:
+mode: sgml
+sgml-omittag:t
+sgml-shorttag:t
+sgml-minimize-attributes:nil
+sgml-always-quote-attributes:t
+sgml-indent-step:1
+sgml-indent-data:t
+indent-tabs-mode:nil
+sgml-parent-document:nil
+sgml-default-dtd-file:"~/.phpdoc/manual.ced"
+sgml-exposed-tags:nil
+sgml-local-catalogs:nil
+sgml-local-ecat-files:nil
+End:
+vim600: syn=xml fen fdm=syntax fdl=2 si
+vim: et tw=78 syn=sgml
+vi: ts=1 sw=1
+-->
