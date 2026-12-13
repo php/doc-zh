@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 3944dc63330edde959cfd3e7d113c999cbec10ff Maintainer: Gregory Status: ready -->
+<!-- EN-Revision: 5e6ca803fc284739a7b1e7fba58b6b8466d5006f Maintainer: Gregory Status: ready -->
 <!-- CREDITS: dallas, Luffy, mowangjuanzi -->
 <chapter xml:id="features.file-upload" xmlns="http://docbook.org/ns/docbook">
  <title>文件上传处理</title>
@@ -57,7 +57,7 @@
      <literal>MAX_FILE_SIZE</literal>
      隐藏字段（单位为字节）必须放在文件输入字段之前，其值为接收文件的最大尺寸。这是对浏览器的一个建议，PHP
      也会检查此项。在浏览器端可以简单绕过此设置，因此不要指望用此特性来阻挡大文件。实际上，PHP
-     设置中的上传文件最大值是不会失效的。但是最好还是在表单中加上此项目，因为它可以避免用户在花时间等待上传大文件之后才发现文件过大上传失败的麻烦。
+     设置中的上传文件最大值是不会失效的。但是最好还是在表单中加上此项目，这样可以避免用户花费时间等待上传大文件后才发现文件过大而上传失败。
     </para>
    </example>
   </para>
@@ -70,8 +70,7 @@
   </note>
 
   <para>
-   全局变量 <varname>$_FILES</varname> 包含有所有上传的文件信息。
-   数组的内容来自以下范例表单。我们假设文件上传字段的名称如下例所示，为
+   全局变量 <varname>$_FILES</varname> 包含有所有上传的文件信息。数组的内容来自以下范例表单。假设文件上传字段的名称如下例所示，为
    <emphasis>userfile</emphasis>。名称可随意命名。
    <variablelist>
     <varlistentry>
@@ -85,10 +84,10 @@
     <varlistentry>
      <term><varname>$_FILES['userfile']['type']</varname></term>
      <listitem>
-      <para>
-       文件的 MIME 类型，如果浏览器提供此信息的话。一个例子是“<literal>image/gif</literal>”。不过此
+      <simpara>
+       文件的 MIME 类型，如果浏览器提供此信息的话。一个例子是 <literal>"image/gif"</literal>。不过此
        MIME 类型在 PHP 端并不检查，因此不要想当然认为有这个值。
-       </para>
+       </simpara>
      </listitem>
     </varlistentry>
     <varlistentry>
@@ -138,8 +137,7 @@
     <title>验证上传的文件</title>
     <para>
     请查阅函数 <function>is_uploaded_file</function> 和
-     <function>move_uploaded_file</function> 以获取进一步的信息。
-     以下范例处理由表单提供的文件上传。
+    <function>move_uploaded_file</function> 以获取进一步的信息。以下范例处理由表单提供的文件上传。
     </para>
     <programlisting role="php">
 <![CDATA[
@@ -207,8 +205,8 @@ print "</pre>";
 foreach ($_FILES["pictures"]["error"] as $key => $error) {
     if ($error == UPLOAD_ERR_OK) {
         $tmp_name = $_FILES["pictures"]["tmp_name"][$key];
-        // basename() may prevent filesystem traversal attacks;
-        // further validation/sanitation of the filename may be appropriate
+        // basename() 可防止文件系统遍历攻击；
+        // 可能需要对文件名进一步验证/清理
         $name = basename($_FILES["pictures"]["name"][$key]);
         move_uploaded_file($tmp_name, "data/$name");
     }
@@ -239,8 +237,8 @@ foreach ($_FILES["pictures"]["error"] as $key => $error) {
  <sect1 xml:id="features.file-upload.common-pitfalls">
   <title>常见缺陷</title>
   <simpara>
-   对 <literal>MAX_FILE_SIZE</literal> 设置的值，不能大于 &php.ini; 文件
-   设置中 <link linkend="ini.upload-max-filesize">upload_max_filesize</link>
+   对 <literal>MAX_FILE_SIZE</literal> 设置的值，不能大于 &php.ini; 文件设置中
+   <link linkend="ini.upload-max-filesize">upload_max_filesize</link>
    选项设置的值。其默认值为 2M 字节。
   </simpara>
   <simpara>
@@ -286,7 +284,7 @@ foreach ($_FILES["pictures"]["error"] as $key => $error) {
    不对正在操作的文件进行验证可能意味着用户能够访问其它目录下的敏感信息。
   </simpara>
   <simpara>
-   鉴于文件路径的表示方法有很多种，我们无法确保用使用各种外语的文件名（尤其是包含空格的）能够被正确的处理。
+   鉴于文件路径的表示方法有很多种，无法确保使用各种外语的文件名（尤其是包含空格的）能够被正确处理。
   </simpara>
   <simpara>
    开发人员不应将普通的 <literal>input</literal> 输入字段和文件上传的字段混用同一个表单变量（例如 <literal>input</literal> 名都用
@@ -300,7 +298,7 @@ foreach ($_FILES["pictures"]["error"] as $key => $error) {
    可以对 <literal>input</literal> 域使用不同的 <literal>name</literal> 来上传多个文件。
   </simpara>
   <simpara>
-   PHP 支持同时上传多个文件并将它们的信息自动以数组的形式组织。要完成这项功能，需要在
+   PHP 支持同时上传多个文件，并自动以数组形式组织这些文件的信息。要完成这项功能，需要在
    HTML 表单中对文件上传域使用和多选框与复选框相同的数组式提交语法。
   </simpara>
   <para>
@@ -368,7 +366,7 @@ foreach ($_FILES["pictures"]["error"] as $key => $error) {
    <warning>
     <simpara>
      <literal>webkitdirectory</literal>
-     属性是非标准的，也不在标准化进程中。不要在面向公众的生产环境中使用它：它不会对所有用户都有效。各实现之间可能存在很大的不兼容性，将来行为可能会发生变化。
+     属性是非标准的，也不在标准化进程中。不要在面向公众的生产环境中使用该属性：该属性并非对所有用户有效。各实现之间可能存在很大的不兼容性，将来行为可能会发生变化。
     </simpara>
     <simpara>
      PHP 仅解析浏览器/用户代理提交的相对路径信息，并将该信息传递到 <varname>$_FILES</varname>
@@ -383,7 +381,7 @@ foreach ($_FILES["pictures"]["error"] as $key => $error) {
   <title>对 PUT 方法的支持</title>
   <para>
    PHP 对部分客户端具备的
-   HTTP PUT 方法提供了支持。PUT 请求比文件上传要简单的多，它们一般的形式为：
+   HTTP PUT 方法提供了支持。PUT 请求比文件上传要简单得多，其一般形式为：
    <informalexample>
     <programlisting role="HTTP">
 <![CDATA[
@@ -397,9 +395,9 @@ PUT /path/filename.html HTTP/1.1
    存储到 web 目录树。让 Apache 或者 PHP 自动允许所有人覆盖
    web 目录树下的任何文件显然是很不明智的。因此，要处理类似的请求，必须先告诉
    web 服务器需要用特定的 PHP 脚本来处理该请求。在 Apache 下，可以用
-   <emphasis>Script</emphasis> 选项来设置。它可以被放置到
-   Apache 配置文件中几乎所有的位置。通常我们把它放置在
-   <literal>&lt;Directory&gt;</literal> 区域或者 <literal>&lt;VirtualHost&gt;</literal> 区域。可以用如下一行来完成该设置：
+   <emphasis>Script</emphasis> 选项来设置。该选项可以放置到
+   Apache 配置文件中几乎所有的位置。通常将其放置在 <literal>&lt;Directory&gt;</literal>
+   区域或者 <literal>&lt;VirtualHost&gt;</literal> 区域。可以用如下一行来完成该设置：
    <informalexample>
     <programlisting>
 <![CDATA[

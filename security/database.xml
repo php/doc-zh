@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 7204e2dbb9b484c8b67bb5ad4a93fa1369c5b317 Maintainer: lm92 Status: ready -->
+<!-- EN-Revision: 344d0fe803ca92bb95bef3a730cfe99b690d279c Maintainer: lm92 Status: ready -->
 <!-- CREDITS: dallas, mowangjuanzi, Luffy -->
   <chapter xml:id="security.database" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
    <title>数据库安全</title>
@@ -15,7 +15,7 @@
     linkend="security.database.sql-injection">篡改 SQL 查询语句的</link>。
    </simpara>
    <simpara>
-    PHP 本身并不能保护数据库的安全。下面的章节只是讲述怎样用 PHP
+    <acronym>PHP</acronym> 本身并不能保护数据库的安全。下面的章节只是讲述怎样用 <acronym>PHP</acronym>
     脚本对数据库进行基本的访问和操作。
    </simpara>
    <simpara>
@@ -25,13 +25,13 @@
    <sect1 xml:id="security.database.design">
     <title>设计数据库</title>
      <simpara>
-      第一步一般都是创建数据库，除非是使用第三方的数据库服务。当创建一个数据库的时候，会指定一个所有者来执行和新建语句。通常，只有所有者（或超级用户）才有权对数据库中的对象进行任意操作。如果想让其他用户使用，就必须赋予他们权限。
+      第一步一般都是创建数据库，除非是使用第三方的数据库服务。当创建一个数据库的时候，会指定一个所有者来执行和新建语句。通常，只有所有者（或超级用户）才有权对数据库中的对象进行任意操作。如果想让其他用户使用，就必须赋予这些用户权限。
      </simpara>
      <simpara>
       应用程序永远不要使用数据库所有者或超级用户帐号来连接数据库，因为这些帐号可以执行任意的操作，比如说修改数据库结构（例如删除一个表）或者清空整个数据库的内容。
      </simpara>
      <simpara>
-      应该为程序的每个方面创建不同的数据库帐号，并赋予对数据库对象的极有限的权限。仅分配给能完成其功能所需的权限，避免同一个用户可以完成另一个用户的事情。这样即使攻击者利用程序漏洞取得了数据库的访问权限，也最多只能做到和该程序一样的影响范围。
+      应该为程序的每个方面创建不同的数据库帐号，并赋予对数据库对象的极有限的权限。应仅授予所需的权限，并避免同一个用户在不同用例中与数据库交互。这样即使攻击者利用程序漏洞取得了数据库的访问权限，也最多只能做到和该程序一样的影响范围。
      </simpara>
    </sect1>
 
@@ -56,11 +56,11 @@
     </simpara>
     <simpara>
      如果攻击者取得了直接访问数据库的许可（绕过 web
-     服务器），敏感数据就可能暴露或者被滥用，除非数据库自己保护了这些信息。对数据库内的数据加密是减少这类风险的有效途径，但是只有很少的数据库提供这些加密功能。
+     服务器），敏感数据就可能暴露或者被滥用，除非数据库自身保护了这些信息。对数据库内的数据加密是减少这类风险的有效途径，但是只有很少的数据库提供这些加密功能。
     </simpara>
     <simpara>
-     解决这个问题最简单的方法是创建自己的加密包，然后在 <acronym>PHP</acronym> 脚本中使用它。<acronym>PHP</acronym>
-     可以通过一些扩展来帮助你解决这个问题，比如 <link
+     解决这个问题最简单的方法是自行实现加密方案，然后在 <acronym>PHP</acronym> 脚本中使用。<acronym>PHP</acronym>
+     可以通过一些扩展来协助解决这个问题，比如 <link
      linkend="book.openssl">OpenSSL</link> 和 <link
      linkend="book.sodium">Sodium</link>，涵盖了多种加密算法。脚本在将数据插入数据库之前对其进行加密，并在检索时对其进行解密。更多关于加密工作的例子请参见参考文献。
     </simpara>
@@ -68,15 +68,14 @@
     <sect2 xml:id="security.database.storage.hashing">
     <title>散列</title>
      <simpara>
-      对于真正隐藏的数据，如果不需要其原始表示形式（即不需要显示），应该考虑使用散列。
-      散列的典型例子是将密码的加密散列值存储在数据库中，而不是存储密码本身。
+      对于真正隐藏的数据，如果不需要其原始表示形式（即不需要显示），应该考虑使用散列。散列的典型例子是将密码的加密散列值存储在数据库中，而不是存储密码本身。
      </simpara>
      <simpara>
       <link linkend="ref.password">password</link> 函数提供了一种便捷的方式来对敏感数据进行散列处理，并使用这些散列值进行验证。
      </simpara>
      <simpara>
-      <function>password_hash</function> 用于使用当前可用的最强算法对给定字符串进行散列，
-      <function>password_verify</function> 用于检查给定密码是否与存储在数据库中的散列值匹配。
+      <function>password_hash</function> 用于使用当前可用的最强算法对传入的字符串进行散列，<function>password_verify</function>
+      用于检查传入的密码是否与存储在数据库中的散列值匹配。
      </simpara>
      <example>
       <title>对密码字段进行散列</title>
@@ -112,8 +111,8 @@ if ($row && password_verify($password, $row['pwd'])) {
     <title>SQL 注入</title>
     <simpara>
      SQL 注入是一种攻击技术，攻击者利用应用程序代码中构建动态 SQL
-     查询的缺陷。攻击者可以访问应用程序的特权部分，从数据库检索所有信息，篡改现有数据，甚至在数据库主机上执行危险的系统级命令。当开发人员在他们的
-     SQL 语句中连接或插入任意输入时，这种漏洞就会发生。
+     查询的缺陷。攻击者可以访问应用程序的特权部分，从数据库检索所有信息，篡改现有数据，甚至在数据库主机上执行危险的系统级命令。当开发人员在
+     SQL 语句中拼接或插入任意输入时，这种漏洞就会发生。
     </simpara>
     <para>
      <example>
@@ -135,8 +134,8 @@ $result = pg_query($conn, $query);
 ]]>
       </programlisting>
      </example>
-      普通用户会点击“上一页”、“下一页”，<varname>$offset</varname> 已经编码到 URL 的链接。脚本期望传入的 <varname>$offset</varname>
-      是数字。然而，如果有人尝试把以下语句追加入 URL 中的话：
+      普通用户会点击“上一页”、“下一页”，<varname>$offset</varname> 已经编码到 <acronym>URL</acronym> 的链接。脚本期望传入的
+      <varname>$offset</varname> 是数字。然而，如果有人尝试把以下语句追加到 <acronym>URL</acronym> 中的话：
       <informalexample>
        <programlisting role="sql">
 <![CDATA[
@@ -158,7 +157,7 @@ insert into pg_shadow(usename,usesysid,usesuper,usecatupd,passwd)
     <para>
      获取密码的一种可行方式是欺骗搜索结果页面。攻击者只需查看是否有已提交的未经适当处理变量在 SQL
      语句中使用。这些过滤器通常可以在先前的表单中设置，以定制 <literal>SELECT</literal> 语句中的
-     <literal>WHERE、ORDER BY、LIMIT</literal> 和 <literal>OFFSET</literal> 子句。如果数据库支持
+     <literal>WHERE, ORDER BY, LIMIT</literal> 和 <literal>OFFSET</literal> 子句。如果数据库支持
      <literal>UNION</literal> 构造，攻击者可能会尝试将整个查询附加到原始查询中，以从任意表中列出密码。强烈建议仅存储密码的安全散列值，而不是密码本身。
      <example>
       <title>
@@ -223,7 +222,7 @@ $query = "UPDATE usertable SET pwd='hehehe', trusted=100, admin='yes' WHERE
      </informalexample>
     </para>
     <simpara>
-     虽然攻击者必须具备至少一些关于数据库架构的知识才能进行成功的攻击，但获取这些信息通常非常简单。例如代码可以是开源软件的一部分并且公开可用。这些信息也可能通过闭源代码泄露 —— 即使它经过了编码、混淆或编译 —— 甚至通过自己的代码显示错误消息来泄露。其他方法包括使用典型的表名和列名。例如，使用 ”users” 表以及列名”id”、 ”username” 和 ”password” 的登录表单。
+     虽然攻击者必须具备至少一些关于数据库架构的知识才能进行成功的攻击，但获取这些信息通常非常简单。例如代码可以是开源软件的一部分并且公开可用。这些信息也可能通过闭源代码泄露——即使经过编码、混淆或编译 —— 甚至通过应用程序自身的代码显示错误消息来泄露。其他方法包括使用典型的表名和列名。例如，使用 'users' 表以及列名 'id'、'username' 和 'password' 的登录表单。
     </simpara>
     <para>
      <example>
@@ -263,6 +262,14 @@ $result = mssql_query($query);
      身份运行，并且 MSSQLSERVER 服务以足够的权限运行，则攻击者现在将拥有一个账户，可以用此账户访问这台机器。
     </para>
     <note>
+     <simpara>
+      <function>mssql_query</function> 函数属于 <literal>mssql</literal> 扩展，该扩展已在
+      <link linkend="migration70.removed-exts-sapis">PHP 7.0.0 中移除</link>。此处使用该函数只是为了演示攻击；当前连接
+      MSSQL Server 的代码应改用 <link xlink:href="&url.extensions.book.sqlsrv;">sqlsrv</link> 或
+      <link xlink:href="&url.extensions.ref.pdo-sqlsrv;">pdo_sqlsrv</link> 扩展。
+     </simpara>
+    </note>
+    <note>
      <para>
       以上的一些示例与特定的数据库服务器相关联，这并不意味着不能对其他产品进行类似的攻击。用户的数据库服务器可能以其他方式同样存在漏洞。
      </para>
@@ -284,8 +291,8 @@ $result = mssql_query($query);
     <sect2 xml:id="security.database.avoiding">
      <title>预防措施</title>
      <para>
-      避免 SQL 注入的推荐方法是通过使用预处理语句绑定所有数据。仅仅使用参数化查询并不能完全避免 SQL 注入，但它是提供输入给
-      SQL 语句的最简单和最安全的方式。在 <literal>WHERE</literal>、<literal>SET</literal> 和 <literal>VALUES</literal>
+      避免 SQL 注入的推荐方法是通过使用预处理语句绑定所有数据。仅仅使用参数化查询并不能完全避免 SQL 注入，但这是向
+      SQL 语句提供输入的最简单也最安全的方式。在 <literal>WHERE</literal>、<literal>SET</literal> 和 <literal>VALUES</literal>
       子句中，所有动态数据常量都必须替换为占位符。实际数据将在执行过程中进行绑定，并与 SQL 命令分开发送。
      </para>
      <para>
@@ -317,7 +324,8 @@ $stmt->execute(["%{$productId}%"]);
      </simpara>
 
      <simpara>
-      SQL 注入攻击主要是基于利用代码在编写时没有考虑安全性。永远不要相信任何输入，特别是来自客户端的输入，即使它来自于选择框、隐藏的输入字段或 cookie。第一个示例表明，即使是如此简单的查询也可能带来灾难。
+      SQL 注入攻击主要是基于利用代码在编写时没有考虑安全性。永远不要相信任何输入，特别是来自客户端的输入，即使来自选择框、隐藏的输入字段或
+      cookie。第一个示例表明，即使是如此简单的查询也可能带来灾难。
      </simpara>
 
      <para>
@@ -330,7 +338,7 @@ $stmt->execute(["%{$productId}%"]);
        </listitem>
        <listitem>
         <simpara>
-         检查指定输入是否具有预期的数据类型。PHP 拥有很多输入验证函数，从最简单的<link linkend="ref.var">变量函数</link>和<link
+         检查指定输入是否具有预期的数据类型。<acronym>PHP</acronym> 拥有很多输入验证函数，从最简单的<link linkend="ref.var">变量函数</link>和<link
          linkend="ref.ctype">字符类型函数</link>（例如 <function>is_numeric</function>、<function>ctype_digit</function>）到支持
          <link linkend="ref.pcre">Perl 兼容正则表达式</link>的函数。
         </simpara>
@@ -338,14 +346,14 @@ $stmt->execute(["%{$productId}%"]);
        <listitem>
         <simpara>
          如果应用程序期望数字输入，可以考虑使用 <function>ctype_digit</function> 验证数据，使用
-         <function>settype</function>更改其类型，或者使用 <function>sprintf</function> 打印其数字表示形式。
+         <function>settype</function> 更改其类型，或者使用 <function>sprintf</function> 打印其数字表示形式。
         </simpara>
        </listitem>
        <listitem>
         <simpara>
          如果数据库层不支持绑定变量，则应使用特定于数据库的字符串转义函数（例如 <function>mysql_real_escape_string</function>、<function>sqlite_escape_string</function>
          等）对传递给数据库的用户提供的非数字值进行转义。通用的函数如 <function>addslashes</function> 只在非常特定的环境中有用（例如在禁用了 <varname>NO_BACKSLASH_ESCAPES</varname>
-         的单字节字符集 MySQL），因此最好避免使用它们。
+         的单字节字符集 MySQL），因此最好避免使用这些通用函数。
         </simpara>
        </listitem>
        <listitem>
@@ -358,7 +366,7 @@ $stmt->execute(["%{$productId}%"]);
      </para>
 
      <simpara>
-      除此之外，如果数据库支持日志记录，还可以从脚本里或通过数据库自身记录查询语句。显然，日志记录无法阻止任何有害尝试，但它可以帮助追踪绕过了哪个应用程序。日志本身并没有用处，但通过其中包含的信息可以得到帮助。通常情况下，更详细的信息比较少的信息更好。
+      除此之外，如果数据库支持日志记录，还可以从脚本里或通过数据库自身记录查询语句。显然，日志记录无法阻止任何有害尝试，但可以帮助追踪绕过了哪个应用程序。日志本身并没有用处，但通过其中包含的信息可以得到帮助。通常情况下，更详细的信息比较少的信息更好。
      </simpara>
     </sect2>
    </sect1>
