@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- EN-Revision: 894fa67ba030cd241a56d898869852c7b1a59c0a Maintainer: mowangjuanzi Status: ready -->
+<!-- EN-Revision: 8d7f211071c3b37962c15528835d9971f6b7eef9 Maintainer: mowangjuanzi Status: ready -->
 <sect1 xml:id="migration86.other-changes">
  <title>其它变更</title>
 
@@ -52,11 +52,11 @@
 
    <simpara>
     <function>header_register_callback</function> 现在将 <type>true</type> 声明为返回类型。自
-    PHP 8.0.0 起，它已无法返回 &false;；传入无效回调时，改为抛出 <exceptionname>TypeError</exceptionname>。
+    PHP 8.0.0 起，该函数已无法返回 &false;；传入无效回调时，改为抛出 <exceptionname>TypeError</exceptionname>。
    </simpara>
 
    <simpara>
-    <function>register_tick_function</function> 现在将 <type>true</type> 声明为返回类型。它在成功时一直返回
+    <function>register_tick_function</function> 现在将 <type>true</type> 声明为返回类型。该函数在成功时一直返回
     &true;；无效回调会在到达函数体之前的参数解析期间抛出 <exceptionname>TypeError</exceptionname>。
    </simpara>
 
@@ -69,6 +69,21 @@
    <simpara>
     <function>fclose</function>、<function>file_put_contents</function> 和
     <function>copy</function> 现在会在刷新或关闭 stream 失败时返回 &false;。此前会静默忽略此类失败。
+   </simpara>
+
+   <simpara>
+    <function>stream_select</function>、<function>stream_copy_to_stream</function>、
+    <function>stream_socket_pair</function> 和 <function>stream_is_local</function> 现在有一个额外的可选
+    <parameter>context</parameter> 参数。
+    <!-- RFC: https://wiki.php.net/rfc/stream_errors -->
+   </simpara>
+
+   <simpara>
+    如果 <parameter>options</parameter> 包含 <literal>error_mode</literal>、<literal>error_store</literal> 或
+    <literal>error_handler</literal> 这些 <link linkend="context.stream">stream 上下文选项</link>，
+    <function>stream_context_set_default</function> 现在会抛出
+    <exceptionname>ValueError</exceptionname>。
+    <!-- RFC: https://wiki.php.net/rfc/stream_errors -->
    </simpara>
 
   </sect3>
@@ -106,7 +121,7 @@
     <function>filter_var_array</function> 的返回类型已从
     <type class="union"><type>array</type><type>false</type><type>null</type></type>
     收窄为 <type class="union"><type>array</type><type>false</type></type>。该函数在过滤前始终会建立数组，因此从未返回
-    &null;。<function>filter_input_array</function> 不受影响：请求的超全局变量不存在时，它仍返回 &null;。
+    &null;。<function>filter_input_array</function> 不受影响：请求的超全局变量不存在时，该函数仍返回 &null;。
    </simpara>
 
   </sect3>
@@ -172,7 +187,7 @@
 
    <simpara>
     <function>readline_completion_function</function> 现在将 <type>true</type>
-    声明为返回类型。它在成功时一直返回 &true;；无效回调会在到达函数体之前的参数解析期间抛出
+    声明为返回类型。该函数在成功时一直返回 &true;；无效回调会在到达函数体之前的参数解析期间抛出
     <exceptionname>TypeError</exceptionname>。
    </simpara>
 
@@ -301,7 +316,7 @@
    <title>Opcache</title>
 
    <simpara>
-    <link linkend="ini.opcache.jit-debug">opcache.jit_debug</link> 接受新标志
+    <link linkend="ini.opcache.jit-debug">opcache.jit_debug</link> 接受新 flag
     <literal>ZEND_JIT_DEBUG_TRACE_EXIT_INFO_SRC</literal>。在调试构建中，与
     <literal>ZEND_JIT_DEBUG_TRACE_EXIT_INFO</literal> 一起使用时，退出点的来源会打印在退出信息输出中。
    </simpara>
@@ -327,7 +342,7 @@
 
    <simpara>
     <function>array_map</function> 使用<link linkend="functions.first_class_callable_syntax">一等可调用</link>或<link
-    linkend="migration86.new-features.core.partial-function-application">部分函数应用</link>回调时将编译为等效的
+    linkend="functions.partial-application">部分函数应用</link>回调时将编译为等效的
     <link linkend="control-structures.foreach">foreach</link> 循环，避免创建中间
     <classname>Closure</classname>、避免从内部函数调用用户态回调的开销，并让 <acronym>JIT</acronym>
     获得更好的分析信息。

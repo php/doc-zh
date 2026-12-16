@@ -1,6 +1,7 @@
 # PHP 中文手册 
 
-[![Build](https://github.com/php/doc-zh/workflows/Build/badge.svg)](https://github.com/php/doc-zh/actions)
+[![Integrate](https://github.com/php/doc-zh/actions/workflows/integrate.yaml/badge.svg)](https://github.com/php/doc-zh/actions/workflows/integrate.yaml)
+[![Structure](https://github.com/php/doc-zh/actions/workflows/check-xml.yml/badge.svg)](https://github.com/php/doc-zh/actions/workflows/check-xml.yml)
 
 本仓库是官方 docbook 的 git 仓库。
 

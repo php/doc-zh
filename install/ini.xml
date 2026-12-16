@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 5f0cb2451f24071abbfd5f42d96d9210605966b0 Maintainer: dallas Status: ready -->
+<!-- EN-Revision: 42b47025176b4d1d6ac6b6ba8d46b317b8206baa Maintainer: dallas Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
 <chapter xml:id="configuration" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xi="http://www.w3.org/2001/XInclude">
  <title>运行时配置</title>
@@ -9,87 +9,153 @@
   <title>配置文件</title>
 
   <simpara>
-   配置文件（&php.ini;）在 PHP 启动时被读取。对于服务器模块版本的 PHP，仅在 web
+   主配置文件（&php.ini;）在 PHP 启动时被读取。对于服务器模块版本的 PHP，仅在 web
    服务器启动时读取一次。对于
    <acronym>CGI</acronym> 和 <acronym>CLI</acronym> 版本，每次调用都会读取。
   </simpara>
   <para>
-   &php.ini; 的搜索路径如下（按顺序）：
-   <itemizedlist>
+   PHP 按以下方式定位主配置文件：
+   <orderedlist>
     <listitem>
      <simpara>
-      SAPI 模块所指定的位置（Apache 2 中的 <literal>PHPIniDir</literal>
-      指令，CGI 和 CLI 中的 <literal>-c</literal>
+      如果当前 SAPI 提供了特定的 &php.ini; 路径覆盖，则使用该路径（例如
+      Apache 2 中的 <literal>PHPIniDir</literal> 指令，或
+      <acronym>CGI</acronym> 和 <acronym>CLI</acronym> 中的 <literal>-c</literal>
       命令行选项）。
      </simpara>
     </listitem>
     <listitem>
      <simpara>
-      <varname>PHPRC</varname>  环境变量。
+      否则，PHP 会从以下位置构建搜索路径：
      </simpara>
+     <itemizedlist>
+      <listitem>
+       <simpara>
+        <varname>PHPRC</varname> 环境变量。
+       </simpara>
+      </listitem>
+      <listitem>
+       <simpara>
+        在 Windows 上，注册表（<literal>IniFilePath</literal>）中配置的路径。
+       </simpara>
+      </listitem>
+      <listitem>
+       <simpara>
+        当前工作目录，但禁用此行为的 SAPI（例如 <acronym>CLI</acronym>）除外。
+       </simpara>
+       <note>
+        <simpara>
+         Apache web 服务器在启动时会把目录转到根目录，这将导致 PHP 尝试在根目录下读取
+         &php.ini;，如果存在的话。
+        </simpara>
+       </note>
+      </listitem>
+      <listitem>
+       <simpara>
+        PHP 可执行文件或 SAPI 模块所在目录。
+       </simpara>
+      </listitem>
+      <listitem>
+       <simpara>
+        <literal>--with-config-file-path</literal> 编译时选项指定的目录，或在
+        Windows 上为 Windows 目录（<filename class="directory">C:\windows</filename>
+        或 <filename class="directory">C:\winnt</filename>）。
+       </simpara>
+      </listitem>
+     </itemizedlist>
     </listitem>
     <listitem>
      <simpara>
-      可以为不同版本的 PHP 指定不同的 <literal>php.ini</literal>
-      文件位置。注册表目录所在的位置取决于你的系统是 32 位还是 64 位。32-bit
-      的 PHP 运行在 32-bit 的系统或 64-bit 的 PHP 运行在 64-bit 系统时使用 <literal>[(HKEY_LOCAL_MACHINE\SOFTWARE\PHP]</literal>
-      32-bit 的 PHP 运行在 64-bit 的系统上时，则使用 <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\PHP]</literal>] 替代。
-      系统版本跟 PHP 版本架构一致时，会按以下顺序依次进行检查：
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP\x.y.z]</literal>，
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP\x.y]</literal> 和
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP\x]</literal>，其中的
-      x，y 和 z 指的是 PHP 主版本号，次版本号和发行批次。
-      对于 32 bit 版本的 PHP 运行在 64 bit 系统上的情况，则会按以下顺序依次进行检查：
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6421Node\PHP\x.y.z]</literal>，
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6421Node\PHP\x.y]</literal> 和
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6421Node\PHP\x]</literal>，其中的
-      x，y 和 z 指的是 PHP 主版本号，次版本号和发行批次。如果在其中任何目录下的
-      <literal>IniFilePath</literal> 有键值，则第一个值将被用作
-      <literal>php.ini</literal> 的位置（仅适用于 Windows）。
+      PHP 随后在该搜索路径中查找 <filename>php-SAPI.ini</filename>，如果找不到，再查找
+      &php.ini;。SAPI 名称可以用 <function>php_sapi_name</function> 来测定。
      </simpara>
     </listitem>
-    <listitem>
-     <simpara>
-      <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP]</literal> 内 <literal>IniFilePath</literal> 的值（Windows 注册表位置）。
-     </simpara>
-    </listitem>
-    <listitem>
-     <simpara>
-      当前工作目录（对于 CLI）。
-     </simpara>
-    </listitem>
-    <listitem>
-     <simpara>
-      web 服务器目录（对于 SAPI 模块）或 PHP 所在目录（Windows 下其它情况）。
-     </simpara>
-    </listitem>
-    <listitem>
-     <simpara>
-      Windows 目录（<filename class="directory">C:\windows</filename>
-      或 <filename class="directory">C:\winnt</filename>），或
-      <literal>--with-config-file-path</literal> 编译时选项指定的位置。
-     </simpara>
-    </listitem>
-   </itemizedlist>
+   </orderedlist>
   </para>
-  <para>
-   如果存在 <filename>php-SAPI.ini</filename>（SAPI 是当前所用的 SAPI
-   名称，因此实际文件名为 <filename>php-cli.ini</filename> 或
-   <filename>php-apache.ini</filename> 等），则会用它替代 &php.ini;。SAPI
-   的名称可以用 <function>php_sapi_name</function> 来测定。
-  </para>
-  <note>
-   <para>
-    Apache web 服务器在启动时会把目录转到根目录，这将导致 PHP 尝试在根目录下读取
-    &php.ini;，如果存在的话。
-   </para>
-  </note>
   <simpara>
-    可以在如下所示的 &php.ini; 配置值中引用环境变量。自 PHP 8.3.0 起，可以指定一个后备值，当引用的变量未定义时使用该值。
+   完成主配置文件的定位后，PHP 还可能扫描 <varname>PHP_INI_SCAN_DIR</varname>
+   环境变量指定路径中的 <literal>.ini</literal>
+   文件；如果未设置该变量，则扫描 <option role="configure">--with-config-file-scan-dir</option>
+   编译时选项指定的路径。
   </simpara>
-  <example>
-   <title>&php.ini; 中的环境变量</title>
-    <programlisting role="ini">
+  <sect2 xml:id="configuration.file.windows">
+   <title>Windows 注册表位置</title>
+
+   <simpara>
+    在 Windows 上，PHP 可以通过注册表中的 <literal>IniFilePath</literal> 值获取主配置文件的位置。
+   </simpara>
+
+   <simpara>
+    具体检查哪些注册表键取决于 PHP 版本以及 PHP 和 Windows 是 32 位还是 64 位。
+   </simpara>
+
+   <para>
+    对于 32 位系统上的 32 位 PHP，或 64 位系统上的 64 位 PHP，会按以下顺序检查注册表键：
+    <itemizedlist>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP\x.y.z]</literal>
+      </simpara>
+     </listitem>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP\x.y]</literal>
+      </simpara>
+     </listitem>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP\x]</literal>
+      </simpara>
+     </listitem>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\PHP]</literal>
+      </simpara>
+     </listitem>
+    </itemizedlist>
+   </para>
+   <simpara>
+    在这些键中，<literal>x</literal>、<literal>y</literal> 和
+    <literal>z</literal> 分别指 PHP 主版本号、次版本号和发行批次。如果这些键中包含
+    <literal>IniFilePath</literal> 值，则使用找到的第一个值。
+   </simpara>
+   <para>
+    对于 64 位系统上的 32 位 PHP，会按以下顺序检查注册表键：
+    <itemizedlist>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\PHP\x.y.z]</literal>
+      </simpara>
+     </listitem>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\PHP\x.y]</literal>
+      </simpara>
+     </listitem>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\PHP\x]</literal>
+      </simpara>
+     </listitem>
+     <listitem>
+      <simpara>
+       <literal>[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\PHP]</literal>
+      </simpara>
+     </listitem>
+    </itemizedlist>
+   </para>
+   <simpara>
+    如果这些键中包含 <literal>IniFilePath</literal> 值，则使用找到的第一个值。
+   </simpara>
+  </sect2>
+  <sect2 xml:id="configuration.file.syntax">
+   <title>配置文件语法</title>
+   <simpara>
+    可以在如下所示的 &php.ini; 配置值中引用环境变量。自 PHP 8.3.0 起，可以指定一个后备值，当引用的变量未定义时使用该值。
+   </simpara>
+   <example>
+    <title>&php.ini; 中的环境变量</title>
+     <programlisting role="ini">
 <![CDATA[
 ; PHP_MEMORY_LIMIT 来自于环境变量的值
 memory_limit = ${PHP_MEMORY_LIMIT}
@@ -98,17 +164,16 @@ max_execution_time = ${PHP_MAX_EXECUTION_TIME:-30}
 ]]>
    </programlisting>
   </example>
-  <para>
+  <simpara>
    由扩展库处理的 &php.ini; 指令，其文档分别在各扩展库的页面。<link
    linkend="ini">内核配置选项</link>见附录。不过也许不是所有的 PHP
-   指令都在手册中有文档说明。要得到自己的 PHP 版本中的配置指令完整列表，请阅读
+   指令都在手册中有文档说明。要得到当前 PHP 版本中的配置指令完整列表，请阅读
    &php.ini; 文件，其中都有注释。此外，也许从 Git 得到的<link
    xlink:href="&url.php.git.phpini;">最新版 &php.ini;</link> 也有帮助。
-  </para>
-  <para>
-   <example>
-    <title>&php.ini; 示例</title>
-    <programlisting role="ini">
+  </simpara>
+  <example>
+   <title>&php.ini; 示例</title>
+   <programlisting role="ini">
 <![CDATA[
 ; any text on a line after an unquoted semicolon (;) is ignored
 [php] ; section markers (text within square brackets) are also ignored
@@ -127,12 +192,12 @@ include_path = ".;c:\php\lib"
     </programlisting>
     <!-- TODO: add more details about values and expressions -->
    </example>
-  </para>
-  <para>
-   在 .ini 文件内可能会引用已存在的 .ini
-   变量。例如：<literal>open_basedir = ${open_basedir}
-   ":/new/dir"</literal>。
-  </para>
+   <simpara>
+    在 .ini 文件内可能会引用已存在的 .ini
+    变量。例如：<literal>open_basedir = ${open_basedir}
+    ":/new/dir"</literal>。
+   </simpara>
+  </sect2>
   <sect2 xml:id="configuration.file.scan">
    <title>扫描路径配置</title>
 
@@ -190,9 +255,9 @@ $ PHP_INI_SCAN_DIR=/usr/local/etc/php.d: php
   <title>.user.ini 文件</title>
 
   <simpara>
-   PHP 支持基于每个目录的 INI 文件配置。此类文件
-   <emphasis>仅</emphasis>被 CGI／FastCGI SAPI 处理。此功能使得 PECL 的 htscanner
-   扩展作废。如果你的 PHP 以模块化运行在 Apache 里，则用 &htaccess; 文件有同样效果。
+   PHP 支持基于每个目录的 INI 文件配置。此类文件<emphasis>仅</emphasis>被
+   CGI／FastCGI SAPI 处理。此功能使得 PECL 的 htscanner
+   扩展作废。如果 PHP 以模块化运行在 Apache 里，则用 &htaccess; 文件有同样效果。
   </simpara>
 
   <simpara>
@@ -451,7 +516,7 @@ but needs all top-level xml:id's removed (see XInclude 1.1 set-xml-id).
     <function>ini_set</function> 的页面。
    </para>
    <para>
-    如果对自己系统中的配置设定及其当前值的完整列表感兴趣，可以运行
+    如果对当前系统中的配置设定及其当前值的完整列表感兴趣，可以运行
     <function>phpinfo</function> 函数并查看其结果的页面。也可以在运行时用
     <function>ini_get</function> 或
     <function>get_cfg_var</function> 取得个别配置指令的值。

@@ -1,56 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: f0261e36dc250410f352fe33ad4c4e699cb18b02 Maintainer: yuanyuqiang Status: ready -->
+<!-- EN-Revision: 8a4f1c0069f2f5ad08dfd5dfbd8ddc6a4107f110 Maintainer: yuanyuqiang Status: ready -->
+<!-- CREDITS: mowangjuanzi -->
 <!-- Reviewed: no -->
 <sect1 xml:id="install.unix.nginx" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <title>Unix 系统下的 Nginx 1.4.x</title>
 
- <para>
+ <simpara>
   本文档包括使用 PHP-FPM 为 Nginx 1.4.x HTTP 服务器安装和配置 PHP 的说明和提示。
- </para>
+ </simpara>
 
- <para>
-  本指南假定您已经从源代码成功构建 Nginx，并且其二进制文件和配置文件都位于 <literal>/usr/local/nginx</literal>。
-  如果您使用其他方式获取的 Nginx，请参考 <link xlink:href="&url.nginx;">Nginx Wiki</link> 并对照本文档完成安装。
- </para>
+ <simpara>
+  本指南假定已经从源代码成功构建 Nginx，并且其二进制文件和配置文件都位于 <literal>/usr/local/nginx</literal>。如果通过其他方式获取
+  Nginx，请参考 <link xlink:href="&url.nginx;">Nginx Wiki</link> 并对照本文档完成安装。
+ </simpara>
 
- <para>
-  本文档仅包含 Nginx 服务器的基本配置，它将通过 80 端口提供 PHP 应用的处理能力。
-  如果您需要超出本文档范围的安装配置指导，建议您查阅 Nginx 和 PHP-FPM 的文档。
- </para>
+ <simpara>
+  本文档仅包含 Nginx 服务器的基本配置，该服务器通过 80 端口提供 PHP 应用的处理能力。如果需要超出本文档范围的安装配置指导，建议查阅 Nginx 和 PHP-FPM 的文档。
+ </simpara>
 
- <para>
+ <simpara>
   需要注意的是，本文档一律使用 'x' 来表示版本号，请根据实际情况将 'x' 替换为对应的版本号。
- </para>
+ </simpara>
 
  <orderedlist>
   <listitem>
-   <para>
-    建议您访问 Nginx Wiki
-    <link xlink:href="&url.nginx.wiki.install;">安装</link> 页面以获取并在您的系统上安装 Nginx。 
-   </para>
+   <simpara>
+    建议访问 Nginx Wiki
+    <link xlink:href="&url.nginx.wiki.install;">安装</link>页面以获取并在系统上安装 Nginx。 
+   </simpara>
   </listitem>
 
   <listitem>
-   <para>
+   <simpara>
     获取并解压 PHP 源代码:
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.extract.php">
     <screen>
 <![CDATA[
-tar zxf php-x.x.x
+tar zxf php-x.x.x.tar.gz
 ]]>
     </screen>
    </informalexample>
   </listitem>
 
   <listitem>
-   <para>
-    配置并构建 PHP。在此步骤您可以使用很多选项自定义 PHP，例如启用某些扩展等。
-    运行 ./configure --help 命令来获得完整的可用选项清单。
-    在本示例中，我们仅进行包含 PHP-FPM 和 MySQL 支持的简单配置。
-   </para>
+   <simpara>
+    配置并构建 PHP。在此步骤可以使用很多选项自定义 PHP，例如启用某些扩展等。运行 ./configure --help
+    命令来获得完整的可用选项清单。本示例仅进行包含 PHP-FPM 和 MySQL 支持的简单配置。
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.build.php">
     <screen>
@@ -65,9 +64,9 @@ sudo make install
   </listitem>
 
   <listitem>
-   <para>
+   <simpara>
     创建配置文件，并将其复制到正确的位置。
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.configure.php">
     <screen>
@@ -81,18 +80,17 @@ cp sapi/fpm/php-fpm /usr/local/bin
   </listitem>
 
   <listitem>
-   <para>
-    需要着重提醒的是，如果文件不存在，则阻止 Nginx 将请求发送到后端的 PHP-FPM 模块，
-    以避免遭受恶意脚本注入的攻击。
-   </para>
-   <para>
+   <simpara>
+    需要着重提醒的是，如果文件不存在，则阻止 Nginx 将请求发送到后端的 PHP-FPM 模块，以避免遭受恶意脚本注入的攻击。
+   </simpara>
+   <simpara>
     将 php.ini 文件中的配置项
     <link linkend="ini.cgi.fix-pathinfo">cgi.fix_pathinfo</link>
     设置为 <literal>0</literal> 。
-   </para>
-   <para>
+   </simpara>
+   <simpara>
     打开 php.ini:
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.configure.ini">
     <screen>
@@ -102,9 +100,9 @@ vim /usr/local/php/php.ini
     </screen>
    </informalexample>
 
-   <para>
+   <simpara>
     定位到 <literal>cgi.fix_pathinfo=</literal> 并将其修改为如下所示：
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.configure.pathinfo">
     <screen>
@@ -116,10 +114,10 @@ cgi.fix_pathinfo=0
   </listitem>
 
   <listitem>
-   <para>
+   <simpara>
     在启动服务之前，需要修改 php-fpm.conf 配置文件，确保 php-fpm 模块使用
     www-data 用户和 www-data 用户组的身份运行。
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.modify.phpfpm">
     <screen>
@@ -129,9 +127,9 @@ vim /usr/local/etc/php-fpm.d/www.conf
     </screen>
    </informalexample>
 
-   <para>
+   <simpara>
     找到以下内容并修改： 
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.modify.phpfpm.usergroup">
     <screen>
@@ -145,9 +143,9 @@ group = www-data
     </screen>
    </informalexample>
 
-   <para>
+   <simpara>
     然后启动 php-fpm 服务：
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.start.phpfpm">
     <screen>
@@ -157,15 +155,15 @@ group = www-data
     </screen>
    </informalexample>
 
-   <para>
-    本文档未涵盖对 php-fpm 进行进一步配置的信息，如果您需要更多信息，请查阅相关文档。
-   </para>
+   <simpara>
+    本文档未涵盖对 php-fpm 进行进一步配置的信息，如果需要更多信息，请查阅相关文档。
+   </simpara>
   </listitem>
 
   <listitem>
-   <para>
+   <simpara>
     配置 Nginx 使其支持 PHP 应用：
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.configure.nginx">
     <programlisting>
@@ -175,9 +173,9 @@ vim /usr/local/nginx/conf/nginx.conf
     </programlisting>
    </informalexample>
 
-   <para>
+   <simpara>
     修改默认的 location 块，使其支持 .php 文件：
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.configure.nginx.location">
     <programlisting role="nginx-conf">
@@ -190,10 +188,9 @@ location / {
     </programlisting>
    </informalexample>
 
-   <para>
-    下一步配置来保证对于 .php 文件的请求将被传送到后端的 PHP-FPM 模块，
-    取消默认的 PHP 配置块的注释，并修改为下面的内容：
-   </para>
+   <simpara>
+    下一步配置来保证将 .php 文件的请求传送到后端的 PHP-FPM 模块，取消默认的 PHP 配置块的注释，并修改为下面的内容：
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.configure.nginx.php">
     <programlisting role="nginx-conf">
@@ -209,9 +206,9 @@ location ~* \.php$ {
     </programlisting>
    </informalexample>
 
-   <para>
+   <simpara>
     重启 Nginx。
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.restart.nginx">
     <screen>
@@ -224,9 +221,9 @@ sudo /usr/local/nginx/sbin/nginx
   </listitem>
 
   <listitem>
-   <para>
+   <simpara>
     创建测试文件。
-   </para>
+   </simpara>
 
    <informalexample xml:id="install.unix.nginx.test.nginx.php">
     <screen>
@@ -237,17 +234,17 @@ echo "<?php phpinfo(); ?>" >> /usr/local/nginx/html/index.php
     </screen>
    </informalexample>
 
-   <para>
+   <simpara>
     打开浏览器，访问 http://localhost，将会显示 phpinfo() 。
-   </para>
+   </simpara>
   </listitem>
  </orderedlist>
 
- <para>
-  通过以上步骤的配置，Nginx 服务器现在可以以 <literal>FPM</literal> <literal>SAPI</literal> 模块的方式支持 PHP 应用了。
-  当然，对于 Nginx 和 PHP 的配置，还有很多可用的选项，
-  请在对应的源代码目录执行 <command>./configure --help</command> 来查阅更多配置选项。
- </para>
+ <simpara>
+  通过以上步骤的配置，Nginx 服务器现在可以以 <literal>FPM</literal> <literal>SAPI</literal> 模块的方式支持
+  PHP 应用了。当然，对于 Nginx 和 PHP 的配置，还有很多可用的选项，请在对应的源代码目录执行
+  <command>./configure --help</command> 来查阅更多配置选项。
+ </simpara>
 
 </sect1>
 
