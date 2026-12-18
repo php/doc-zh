@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: d8ddf09fe7499b5ed36d6a32233a361178b82d73 Maintainer: HonestQiao Status: ready -->
+<!-- EN-Revision: dff1c07c04f3428d69a95182a697cd102dc245e5 Maintainer: HonestQiao Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
 <sect1 xml:id="install.fpm.configuration" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <title>配置</title>
@@ -961,10 +961,16 @@ php_admin_value[memory_limit] = 32M
      <link linkend="ini.disable-functions">disable_functions</link> 不会覆盖
      <filename>php.ini</filename> 中已定义的值，而是将新的设置附加在原有值的后面。
     </para>
-    <para>
-     使用 <literal>php_admin_value</literal> 或者 <literal>php_admin_flag</literal>
-     定义的值，PHP 代码中的 <function>ini_set</function> 无法覆盖。
-    </para>
+    <simpara>
+     这些设置与 <filename>php.ini</filename> 中的条目一样作用于整个进程池，不受指令的<link
+     linkend="configuration.changes.modes">可变更模式</link>限制，但某些在 PHP
+     启动时读取的指令无法通过这种方式更改。只要指令的模式允许，<link linkend="configuration.file.per-user"><filename>.user.ini</filename>
+     文件</link>或 <function>ini_set</function> 仍可覆盖使用 <literal>php_value</literal> 和 <literal>php_flag</literal> 定义的设置。
+    </simpara>
+    <simpara>
+     使用 <literal>php_admin_value</literal> 或 <literal>php_admin_flag</literal> 定义的设置，无法通过
+     <function>ini_set</function> 或 <filename>.user.ini</filename> 文件覆盖。
+    </simpara>
     <para>
      可以通过 web 服务器设置 PHP 的设定。
      <example>
@@ -979,6 +985,21 @@ fastcgi_param  PHP_ADMIN_VALUE "open_basedir=/var/www/htdocs";
 ]]>
       </programlisting>
      </example>
+     <note>
+      <simpara>
+       与进程池设置一样，<literal>PHP_VALUE</literal> 和 <literal>PHP_ADMIN_VALUE</literal>
+       也不受指令的可变更模式限制。如果指令的模式允许，且未使用 <literal>php_admin_value</literal> 或
+       <literal>PHP_ADMIN_VALUE</literal> 设置该值，则 <filename>.user.ini</filename>
+       文件可以覆盖通过 <literal>PHP_VALUE</literal> 传入的值。
+      </simpara>
+     </note>
+     <warning>
+      <simpara>
+       通过 <literal>PHP_VALUE</literal> 或 <literal>PHP_ADMIN_VALUE</literal> 传入的值会覆盖进程池的
+       <literal>php_admin_value</literal>，并且在同一个 worker 进程处理的后续请求中仍然有效。使用
+       <literal>PHP_ADMIN_VALUE</literal> 设置的指令对后续请求也会保持锁定。
+      </simpara>
+     </warning>
      <caution>
       <para>
        由于这些设定是以 FastCGI header 传递给 php-fpm，php-fpm
