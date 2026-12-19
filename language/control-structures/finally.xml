@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Revision$ -->
+<!-- EN-Revision: 43127142d0d96b6a49d4bdcc6ca1a72d0e55b7a0 Maintainer: mowangjuanzi Status: ready -->
+<sect1 xml:id="control-structures.finally" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <title>finally</title>
+ <?phpdoc print-version-for="finally"?>
+ <simpara>
+  &finally; 块也可以写在 &catch; 块之后，或替代 &catch; 块。&finally; 块中的代码一定会在 &try; 和
+  &catch; 块之后执行，即使遇到 &return; 或 &yield; 语句，或者没有捕获或重新抛出
+  <exceptionname>Throwable</exceptionname> 错误，也是如此。&finally;
+  块会在恢复正常执行流程之前执行。此规则唯一的例外是脚本突然终止，例如调用了 <function>exit</function>
+  或发生致命错误（例如超过最大执行时间）。
+ </simpara>
+ <example>
+  <title>使用 &finally; 块处理 <exceptionname>Throwable</exceptionname> 错误</title>
+  <programlisting role="php">
+<![CDATA[
+<?php
+function inverse($x) {
+    return 1/$x;
+}
+
+try {
+    echo inverse(5) . "\n";
+} catch (DivisionByZeroError $e) {
+    echo 'Caught error: ', $e->getMessage(), "\n";
+} finally {
+    echo "First finally.\n";
+}
+
+try {
+    echo inverse(0) . "\n";
+} catch (DivisionByZeroError $e) {
+    echo 'Caught error: ', $e->getMessage(), "\n";
+} finally {
+    echo "Second finally.\n";
+}
+
+// 继续执行
+echo "Hello World\n";
+]]>
+  </programlisting>
+  &example.outputs.8;
+  <screen>
+<![CDATA[
+0.2
+First finally.
+Caught error: Division by zero
+Second finally.
+Hello World
+]]>
+  </screen>
+ </example>
+
+ <simpara>
+  抛出 <exceptionname>Throwable</exceptionname> 错误后调用栈会逐层展开，沿途遇到的所有 &finally;
+  块都会执行。换句话说，即使相邻的 &catch; 块没有捕获该 <exceptionname>Throwable</exceptionname>
+  错误，嵌套的 &finally; 块也会执行。
+ </simpara>
+ <example>
+  <title>所有 &finally; 块都会执行</title>
+  <programlisting role="php">
+   <![CDATA[
+<?php
+try {
+    try {
+        throw new Exception();
+    } finally {
+        echo "Inner finally\n";
+    }
+} catch (Exception $e) {
+} finally {
+    echo "Outer finally\n";
+}
+]]>
+  </programlisting>
+  &example.outputs;
+  <screen>
+<![CDATA[
+Inner finally
+Outer finally
+]]>
+  </screen>
+ </example>
+
+ <sect2>
+  <title>&finally; 块与 &return; 语句的交互</title>
+  <simpara>
+   &finally; 块与 &return; 语句之间的交互值得注意。如果 &try; 或 &catch; 块内遇到 &return; 语句，
+   &finally; 块仍会执行。此外，遇到 &return; 语句时会先对其求值，但结果会在 &finally; 块执行后才返回。另外，如果 &finally; 块中也包含
+   &return; 语句，则返回 &finally; 块中的值。
+  </simpara>
+  <example>
+   <title>&finally; 块中的 &return; 与先前的 &return; 的交互</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+function testReturnTry() {
+    try {
+        echo 'Within try', "\n";
+        return 'try';
+    } finally {
+        echo 'Within finally', "\n";
+        return 'finally';
+    }
+}
+
+function testReturnCatch() {
+    try {
+        throw new Exception('foo');
+    } catch (Exception $e) {
+        echo 'Within catch', "\n";
+        return 'catch';
+    } finally {
+        echo 'Within finally', "\n";
+        return 'finally';
+    }
+}
+
+echo testReturnTry(), "\n";
+echo testReturnCatch(), "\n";
+
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+Within try
+Within finally
+finally
+Within catch
+Within finally
+finally
+]]>
+   </screen>
+  </example>
+  <example>
+   <title>&finally; 块与 &return; 的交互</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+function testReturnTry() {
+    try {
+        return 'try';
+    } finally {
+        echo 'finally ';
+    }
+}
+
+function testReturnCatch() {
+    try {
+        throw new Exception('foo');
+    } catch (Exception $e) {
+        return 'catch';
+    } finally {
+        echo 'finally ';
+    }
+}
+
+echo testReturnTry(), "\n";
+echo testReturnCatch(), "\n";
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+finally try
+finally catch
+]]>
+   </screen>
+  </example>
+  <simpara>
+   &finally; 块中的 &return; 语句还会丢弃执行 &finally; 块时正在传播的任何异常：
+   &try; 块中抛出的未捕获异常，或 &catch; 块中抛出或重新抛出的异常。此时不会报告错误，函数会返回
+   &finally; 块中的值，就如同从未抛出异常一样。
+  </simpara>
+  <example>
+   <title>&finally; 块中的 &return; 丢弃重新抛出的异常</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+function process() {
+    try {
+        throw new Exception('Original exception');
+    } catch (Exception $e) {
+        echo 'Caught: ', $e->getMessage(), "\n";
+        throw $e;
+    } finally {
+        echo 'Within finally', "\n";
+        return 'finally';
+    }
+}
+
+try {
+    echo process(), "\n";
+} catch (Exception $e) {
+    echo 'This is never reached', "\n";
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+Caught: Original exception
+Within finally
+finally
+]]>
+   </screen>
+  </example>
+  <simpara>
+   与 &return; 不同，不允许使用 <link linkend="control-structures.break"><literal>break</literal></link>、<link
+   linkend="control-structures.continue"><literal>continue</literal></link> 或 <link
+   linkend="control-structures.goto"><literal>goto</literal></link> 语句离开 &finally;
+   块，否则会产生编译时致命错误。完全位于 &finally; 块内的循环仍可使用 <literal>break</literal> 和 <literal>continue</literal>。
+  </simpara>
+ </sect2>
+
+ <sect2>
+  <title>&finally; 块与 &try; 块中抛出的异常之间的交互</title>
+  <simpara>
+   如果 &try; 块和 &finally; 块都抛出异常，则会传播 &finally; 块抛出的异常，而 &try; 块抛出的异常会作为其前一个异常。
+  </simpara>
+  <example>
+   <title>try 和 finally 中的异常</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+
+try {
+    try {
+        throw new Exception(message: 'Third', previous: new Exception('Fourth'));
+    } finally {
+        throw new Exception(message: 'First', previous: new Exception('Second'));
+    }
+} catch (Exception $e) {
+    var_dump(
+        $e->getMessage(),
+        $e->getPrevious()->getMessage(),
+        $e->getPrevious()->getPrevious()->getMessage(),
+        $e->getPrevious()->getPrevious()->getPrevious()->getMessage(),
+    );
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+string(5) "First"
+string(6) "Second"
+string(5) "Third"
+string(6) "Fourth"
+]]>
+   </screen>
+  </example>
+ </sect2>
+
+ <sect2>
+  <title>
+   &finally; 块在<link linkend="language.generators">生成器</link>中的行为
+  </title>
+
+  <simpara>
+   在遍历生成器期间抛出 <exceptionname>Throwable</exceptionname>
+   错误时，生成器内的 &finally; 块会执行，因为该块是调用栈中的前一个元素。
+  </simpara>
+  <example>
+   <title>
+    抛出 <exceptionname>Exception</exceptionname> 时运行的 &finally; 块
+   </title>
+   <programlisting role="php">
+    <![CDATA[
+<?php
+function generate()
+{
+    try {
+        yield 1;
+        yield 2;
+    } catch (Exception $e) {
+        echo 'catch';
+    } finally {
+        echo "finally\n";
+    }
+}
+
+try {
+    foreach (generate() as $i) {
+        echo $i, "\n";
+        throw new Exception();
+    }
+} catch (Exception $e) {
+    echo 'outer catch';
+}
+]]>
+   </programlisting>
+   &example.outputs.similar;
+   <screen>
+<![CDATA[
+1
+finally
+outer catch
+]]>
+   </screen>
+  </example>
+
+  <simpara>
+   在 &finally; 块中可以 &yield;，但如果 <exceptionname>Throwable</exceptionname> 错误发生且没有在
+   &foreach; 内捕获，则会抛出 <literal>Cannot yield from finally in a force-closed
+   generator</literal> <exceptionname>Error</exceptionname>。
+  </simpara>
+  <example>
+   <title>
+    抛出 <exceptionname>Exception</exceptionname> 后，在 &finally; 块中 &yield; 时引发的错误
+   </title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+function generate()
+{
+    try {
+        yield 1;
+        yield 2;
+    } catch (Exception $e) {
+        echo 'catch';
+    } finally {
+        echo "finally\n";
+        yield 3;
+    }
+}
+
+try {
+    foreach (generate() as $i) {
+        echo $i, "\n";
+        throw new Exception();
+    }
+} catch (Exception $e) {
+    echo 'outer catch';
+}
+]]>
+   </programlisting>
+   &example.outputs.similar;
+   <screen>
+<![CDATA[
+1
+finally
+
+Fatal error: Uncaught Exception in /in/GbFmu:19
+Stack trace:
+#0 {main}
+
+Next Error: Cannot yield from finally in a force-closed generator in /in/GbFmu:12
+Stack trace:
+#0 /in/GbFmu(19): generate()
+#1 {main}
+  thrown in /in/GbFmu on line 12
+]]>
+   </screen>
+  </example>
+ </sect2>
+
+ <sect2>
+  <title>&finally; 块与调用 <function>exit</function> 的交互</title>
+  <simpara>
+   在 &try; 或 &catch; 块内调用 <function>exit</function> 时，会跳过所有 &finally; 块。
+  </simpara>
+  <example>
+   <title>&finally; 块与在 &try; 块中调用 <function>exit</function> 的交互</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+try {
+    echo 'quit';
+    exit(0);
+} finally {
+    echo 'finally';
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+quit
+]]>
+   </screen>
+  </example>
+  <example>
+   <title>&finally; 块与在 &catch; 块中调用 <function>exit</function> 的交互</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+try {
+    throw new Exception('foo');
+} catch (Exception $e) {
+    echo 'catch';
+    exit(0);
+} finally {
+    echo 'finally ';
+}
+]]>
+   </programlisting>
+   &example.outputs;
+  <screen>
+<![CDATA[
+catch
+]]>
+   </screen>
+  </example>
+  <example>
+   <title>调用 <function>exit</function> 时跳过所有 &finally; 块</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+try {
+    try {
+        echo 'quit';
+        exit(0);
+    } finally {
+        echo 'inner finally ';
+    }
+} finally {
+    echo 'outer finally';
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+quit
+]]>
+   </screen>
+  </example>
+
+  <simpara>
+   在 &finally; 块内调用 <function>exit</function> 时，会跳过所有外层 &finally; 块。
+  </simpara>
+  <example>
+   <title>通过调用 <function>exit</function> 跳过外层 &finally; 块</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+try {
+    try {
+        echo 'try', "\n";
+    } finally {
+        echo 'inner finally ';
+        exit(0);
+    }
+} finally {
+    echo 'outer finally';
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+try
+inner finally
+]]>
+   </screen>
+  </example>
+
+  <sect3>
+   <title>在遍历生成器的 &foreach; 中调用 <function>exit</function> 的边界情况</title>
+   <simpara>
+    这一边界情况的行为在很大程度上取决于执行代码所使用的 PHP 版本。
+   </simpara>
+
+   <informalexample>
+    <programlisting role="php">
+<![CDATA[
+<?php
+function generate()
+{
+    try {
+        yield 1;
+        yield 2;
+    } catch (Exception $e) {
+        echo 'catch';
+    } finally {
+        echo "inner finally\n";
+    }
+}
+
+try {
+    foreach (generate() as $i) {
+        echo $i, "\n";
+        exit(0);
+    }
+} finally {
+    echo "outer finally\n";
+}
+]]>
+    </programlisting>
+    <simpara>
+     上例在 PHP 7.1.14 之前、PHP 7.2.0 和 7.2.1，以及自 PHP 8.0.0 起的输出
+    </simpara>
+    <screen>
+<![CDATA[
+1
+inner finally
+]]>
+    </screen>
+    <simpara>
+    上例自 PHP 7.1.14 和 7.2.2 起至 PHP 8.0.0 之前的输出
+    </simpara>
+    <screen>
+<![CDATA[
+1
+]]>
+    </screen>
+   </informalexample>
+  </sect3>
+ </sect2>
+</sect1>

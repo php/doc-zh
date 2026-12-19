@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Revision$ -->
+<!-- EN-Revision: 6b099f8dcc7a8f4a6863a6149d7cd97c7f43c470 Maintainer: mowangjuanzi Status: ready -->
+<sect1 xml:id="control-structures.throw" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <title>throw</title>
+ <?phpdoc print-version-for="throw"?>
+ <simpara>
+  &throw; 关键字是表达式，可在任意表达式上下文中使用。该关键字接收 <exceptionname>Throwable</exceptionname> 对象作为参数。
+ </simpara>
+ <caution>
+  <simpara>
+   在 PHP 8.0.0 之前，&throw; 关键字是语句而不是表达式。
+  </simpara>
+ </caution>
+ <para>
+  对非 <exceptionname>Throwable</exceptionname> 对象使用 &throw; 会抛出
+  <exceptionname>Error</exceptionname>。由于用户类无法直接实现
+  <exceptionname>Throwable</exceptionname>，抛出的对象必须是
+  <exceptionname>Error</exceptionname> 或 <exceptionname>Exception</exceptionname>
+  的实例，或是其中之一的子类实例。
+
+  <example>
+   <title>抛出非 <exceptionname>Throwable</exceptionname> 对象</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+throw new class {};
+]]>
+   </programlisting>
+   &example.outputs.similar;
+   <screen>
+<![CDATA[
+PHP Fatal error:  Uncaught Error: Cannot throw objects that do not implement Throwable in Command line code:1
+Stack trace:
+#0 {main}
+]]>
+   </screen>
+  </example>
+ </para>
+
+ <simpara>
+  使用 &throw; 后，正常的执行流程会停止，调用栈会逐层展开，直到
+  &catch; 块捕获该对象或到达全局作用域。沿途遇到的所有 &finally; 块都会执行。如果到达全局作用域，该对象会交给通过
+  <function>set_exception_handler</function>
+  设置的异常处理程序（如果已设置），脚本会在处理程序返回后终止。否则，程序会以致命错误终止，错误中包含堆栈跟踪，指明
+  <exceptionname>Throwable</exceptionname> 对象抛出的位置。
+ </simpara>
+ <example>
+  <title>在全局作用域中抛出 Exception</title>
+  <programlisting role="php">
+<![CDATA[
+<?php
+echo "Before exception\n";
+throw new Exception('Stop execution');
+echo "After exception\n";
+]]>
+  </programlisting>
+  &example.outputs.similar;
+  <screen>
+<![CDATA[
+Before exception
+PHP Fatal error:  Uncaught Exception: Stop execution in Command line code:2
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 2
+]]>
+  </screen>
+ </example>
+ <example>
+  <title>在函数中抛出 Exception</title>
+  <programlisting role="php">
+   <![CDATA[
+<?php
+
+function foo() {
+    echo "Before exception\n";
+    throw new Exception('Stop execution');
+    echo "After exception\n";
+}
+
+foo();
+]]>
+  </programlisting>
+  &example.outputs.similar;
+  <screen>
+<![CDATA[
+Before exception
+PHP Fatal error:  Uncaught Exception: Stop execution in Command line code:3
+Stack trace:
+#0 Command line code(7): foo()
+#1 {main}
+  thrown in Command line code on line 3
+]]>
+  </screen>
+ </example>
+
+ <simpara>
+  由于 &throw; 是表达式，当另一个表达式的结果不合适时，可以直接用 &throw; 抛出异常。
+ </simpara>
+ <example>
+  <title>将 throw 用作表达式</title>
+  <simpara>仅自 PHP 8.0.0 起允许。</simpara>
+  <programlisting role="php">
+<![CDATA[
+<?php
+
+function test() {
+    do_something_risky() or throw new Exception('It did not work');
+}
+
+function do_something_risky() {
+    return false; // 模拟失败
+}
+
+try {
+    test();
+} catch (Exception $e) {
+    print $e->getMessage();
+}
+]]>
+  </programlisting>
+  &example.outputs;
+  <screen>
+<![CDATA[
+It did not work
+]]>
+  </screen>
+ </example>
+
+ <simpara>
+  可以使用 <link linkend="control-structures.try-catch">try-catch</link> 块来处理抛出的
+  <exceptionname>Throwable</exceptionname>。
+  更多信息参见<link linkend="language.error-handling.throwable">错误处理</link>章节。
+ </simpara>
+</sect1>

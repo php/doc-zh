@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: ba7093cf7f30dbcd301c62536ac7ef8664d891f4 Maintainer: dallas Status: ready -->
+<!-- EN-Revision: 0d9947f2b1f0997cd8ddf80227b632dd5d3f2f92 Maintainer: dallas Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
 <sect1 xml:id="control-structures.foreach" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <title>foreach</title>
  <?phpdoc print-version-for="foreach"?>
  <para>
-  <literal>foreach</literal> 结构提供了一种遍历 <type>array</type> 和 <interfacename>Traversable</interfacename>
-  object 的简便方式。当用于其他数据类型的变量，或未初始化的变量时，<literal>foreach</literal> 会触发错误。
+  <literal>foreach</literal> 结构提供了遍历 <type>array</type>
+  和对象的简便方式。当用于其他数据类型的变量，或未初始化的变量时，<literal>foreach</literal> 会触发错误。
   <informalexample>
    <simpara>
     <literal>foreach</literal> 可选择性的获取每个元素的 <literal>key</literal>：
@@ -26,11 +26,11 @@ foreach (iterable_expression as $key => $value) {
   </informalexample>
  </para>
  <simpara>
-  第一种格式遍历给定的 <literal>iterable_expression</literal>
-  迭代器。每次循环中，当前单元的值被赋给 <literal>$value</literal>。
+  第一种格式遍历 <literal>iterable_expression</literal>
+  提供的值。每次循环中，将当前单元的值赋给 <literal>$value</literal>。
  </simpara>
  <simpara>
-  第二种格式做同样的事，只除了当前单元的键名也会在每次循环中被赋给变量
+  第二种格式做同样的事，只除了每次循环还会将当前单元的键名赋给变量
   <literal>$key</literal>。
  </simpara>
  <simpara>
@@ -38,7 +38,8 @@ foreach (iterable_expression as $key => $value) {
   和 <function>key</function> 函数所使用的数组内部指针。
  </simpara>
  <simpara>
-  还能够自定义<link linkend="language.oop5.iterations">遍历对象</link>。
+  默认情况下，遍历对象时会遍历从当前作用域<link linkend="language.oop5.visibility">可见</link>的属性。还可以<link
+  linkend="language.oop5.iterations">自定义对象遍历</link>。
  </simpara>
 
  <example>
@@ -47,14 +48,14 @@ foreach (iterable_expression as $key => $value) {
 <![CDATA[
 <?php
 
-/* 示例：仅有值 */
+echo "Value only\n";
 $array = [1, 2, 3, 17];
 
 foreach ($array as $value) {
     echo "Current element of \$array: $value.\n";
 }
 
-/* 示例：key 和值 */
+echo "\n\nKey and value:\n";
 $array = [
     "one" => 1,
     "two" => 2,
@@ -66,7 +67,7 @@ foreach ($array as $key => $value) {
     echo "Key: $key => Value: $value\n";
 }
 
-/* 示例：多维 key-value 数组 */
+echo "\n\nMulti-dimensional key-value arrays:\n";
 $grid = [];
 $grid[0][0] = "a";
 $grid[0][1] = "b";
@@ -79,13 +80,44 @@ foreach ($grid as $y => $row) {
     }
 }
 
-/* 示例：动态数组 */
+echo "\n\nDynamic arrays:\n";
 foreach (range(1, 5) as $value) {
     echo "$value\n";
 }
-?>
 ]]>
   </programlisting>
+  &example.outputs;
+  <screen>
+<![CDATA[
+Value only
+Current element of $array: 1.
+Current element of $array: 2.
+Current element of $array: 3.
+Current element of $array: 17.
+
+
+Key and value:
+Key: one => Value: 1
+Key: two => Value: 2
+Key: three => Value: 3
+Key: seventeen => Value: 17
+
+
+Multi-dimensional key-value arrays:
+Value at position x=0 and y=0: a
+Value at position x=1 and y=0: b
+Value at position x=0 and y=1: y
+Value at position x=1 and y=1: z
+
+
+Dynamic arrays:
+1
+2
+3
+4
+5
+]]>
+  </screen>
  </example>
  <note>
   <para>
@@ -130,12 +162,13 @@ foreach ($array as [$a, $b]) {
 foreach ($array as list($a, $b)) {
     echo "A: $a; B: $b\n";
 }
-?>
 ]]>
     </programlisting>
     &example.outputs;
     <screen>
 <![CDATA[
+A: 1; B: 2
+A: 3; B: 4
 A: 1; B: 2
 A: 3; B: 4
 ]]>
@@ -163,7 +196,6 @@ foreach ($array as [, , $c]) {
     // 跳过 $a 和 $b
     echo "$c\n";
 }
-?>
 ]]>
     </programlisting>
     &example.outputs;
@@ -193,7 +225,6 @@ $array = [
 foreach ($array as [$a, $b, $c]) {
     echo "A: $a; B: $b; C: $c\n";
 }
-?>
 ]]>
     </programlisting>
     &example.outputs;
@@ -224,11 +255,26 @@ $arr = [1, 2, 3, 4];
 foreach ($arr as &$value) {
     $value = $value * 2;
 }
-// $arr is now [2, 4, 6, 8]
+// $arr 现在是 [2, 4, 6, 8]
+var_dump($arr);
 unset($value); // 断开与最后一个元素的引用
-?>
 ]]>
     </programlisting>
+    &example.outputs;
+    <screen>
+<![CDATA[
+array(4) {
+  [0]=>
+  int(2)
+  [1]=>
+  int(4)
+  [2]=>
+  int(6)
+  [3]=>
+  &int(8)
+}
+]]>
+    </screen>
    </informalexample>
   </para>
   <warning>
@@ -245,25 +291,48 @@ foreach ($arr as &$value) {
     $value = $value * 2;
 }
 // $arr 现在是 [2, 4, 6, 8]
+var_dump($arr);
 
-// 如果没有使用 unset(value)，$value 仍会引用最后一个元素：$arr[3]
+// 如果没有使用 unset($value)，$value 仍会引用最后一个元素：$arr[3]
 
+echo "\nAnother loop:\n";
 foreach ($arr as $key => $value) {
     // $arr[3] 会随着 $arr 中的每个值而更新……
-    echo "{$key} => {$value} ";
-    print_r($arr);
+    echo "{$key} => {$value}\n";
 }
 // ……最终会复制倒数第二个值到最后一个值上
-?>
+var_dump($arr);
 ]]>
     </programlisting>
     &example.outputs;
     <screen>
 <![CDATA[
-0 => 2 Array ( [0] => 2, [1] => 4, [2] => 6, [3] => 2 )
-1 => 4 Array ( [0] => 2, [1] => 4, [2] => 6, [3] => 4 )
-2 => 6 Array ( [0] => 2, [1] => 4, [2] => 6, [3] => 6 )
-3 => 6 Array ( [0] => 2, [1] => 4, [2] => 6, [3] => 6 )
+array(4) {
+  [0]=>
+  int(2)
+  [1]=>
+  int(4)
+  [2]=>
+  int(6)
+  [3]=>
+  &int(8)
+}
+
+Another loop:
+0 => 2
+1 => 4
+2 => 6
+3 => 6
+array(4) {
+  [0]=>
+  int(2)
+  [1]=>
+  int(4)
+  [2]=>
+  int(6)
+  [3]=>
+  &int(6)
+}
 ]]>
     </screen>
    </informalexample>
@@ -275,10 +344,19 @@ foreach ($arr as $key => $value) {
 <?php
 foreach ([1, 2, 3, 4] as &$value) {
     $value = $value * 2;
+    echo $value . "\n";
 }
-?>
 ]]>
    </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+2
+4
+6
+8
+]]>
+   </screen>
   </example>
  </sect2>
 

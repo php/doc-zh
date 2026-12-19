@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- $Author$ -->
-<!-- EN-Revision: 7104ee97ced1768a3231588dfc0bc0d7eb1117ad Maintainer: dallas Status: ready -->
+<!-- EN-Revision: ee4ca4115095241c6a25d71f73ef7d5ca2f2338e Maintainer: dallas Status: ready -->
+<!-- CREDITS: mowangjuanzi -->
 
 <sect1 xml:id="control-structures.for" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <title>for</title>
@@ -26,7 +26,7 @@ for (expr1; expr2; expr3)
   &true;，则继续循环，执行嵌套的循环语句。如果值为 &false;，则终止循环。
  </simpara>
  <simpara>
-  <varname>expr3</varname> 在每次循环之后被求值（并执行）。
+  每次循环之后都会对 <varname>expr3</varname> 求值（并执行）。
  </simpara>
  <simpara>
   每个表达式都可以为空或包括逗号分隔的多个表达式。表达式 <varname>expr2</varname>
@@ -42,38 +42,71 @@ for (expr1; expr2; expr3)
    <programlisting role="php">
 <![CDATA[
 <?php
-/* 示例 1 */
-
 for ($i = 1; $i <= 10; $i++) {
-    echo $i;
+    echo $i . " ";
 }
-
-/* 示例 2 */
-
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+1 2 3 4 5 6 7 8 9 10
+]]>
+   </screen>
+  </informalexample>
+  <informalexample>
+   <programlisting role="php">
+<![CDATA[
+<?php
 for ($i = 1; ; $i++) {
     if ($i > 10) {
         break;
     }
-    echo $i;
+    echo $i . " ";
 }
-
-/* 示例 3 */
-
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+1 2 3 4 5 6 7 8 9 10
+]]>
+   </screen>
+  </informalexample>
+  <informalexample>
+   <programlisting role="php">
+<![CDATA[
+<?php
 $i = 1;
-for (;;) {
+for (; ; ) {
     if ($i > 10) {
         break;
     }
-    echo $i;
+    echo $i . " ";
     $i++;
 }
-
-/* 示例 4 */
-
-for ($i = 1, $j = 0; $i <= 10; $j += $i, print $i, $i++);
-?>
 ]]>
    </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+1 2 3 4 5 6 7 8 9 10
+]]>
+   </screen>
+  </informalexample>
+  <informalexample>
+   <programlisting role="php">
+<![CDATA[
+<?php
+for ($i = 1, $j = 1; $j++ <= 5; print $i++ . " ", print $i++ . " ");
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+1 2 3 4 5 6 7 8 9 10
+]]>
+   </screen>
   </informalexample>
  </para>
  <simpara>
@@ -94,52 +127,49 @@ endfor;
   </informalexample>
  </para>
  <simpara>
-  有时经常需要像下面这样例子一样对数组进行遍历：
+  表达式 <varname>expr2</varname> 和 <varname>expr3</varname>
+  在每次迭代时都会求值。建议在这些位置使用简单的表达式，以避免性能问题。例如，如果提前知道迭代次数，最好在
+  <varname>expr2</varname> 中使用变量而不是函数调用：
  </simpara>
  <para>
   <informalexample>
-   <programlisting role="php">
+   <programlisting role="php" annotations="non-interactive">
 <![CDATA[
 <?php
-/*
- * 此数组将在遍历的过程中改变其中某些单元的值
- */
-$people = Array(
-        Array('name' => 'Kalle', 'salt' => 856412), 
-        Array('name' => 'Pierre', 'salt' => 215863)
-        );
 
-for($i = 0; $i < count($people); ++$i)
-{
-    $people[$i]['salt'] = rand(000000, 999999);
+$people = ['Kalle', 'Pierre'];
+
+// 坏习惯：每次迭代都调用函数
+for($i = 0; $i < getIterationCount($people); ++$i) {
+    $people[$i] .= ' is cool';
 }
-?>
+
+// 好习惯：将计数存储在变量中
+for($i = 0, $peopleCount = getIterationCount($people); $i < $peopleCount; ++$i) {
+    $people[$i] .= ' is cool';
+}
+
 ]]>
    </programlisting>
   </informalexample>
  </para>
  <simpara>
-  以上代码可能执行很慢，因为每次循环时都要计算一遍数组的长度。由于数组的长度始终不变，可以用一个中间变量来储存数组长度以优化而不是不停调用 <function>count</function>：
+  在上面的例子中，第一个循环每次迭代都会调用该函数，即使该函数总是返回相同的值。像第二个循环那样将该值存入变量，只需调用一次函数。注意此时迭代次数就固定了：如果在循环内修改数组，存储的值将不再反映数组的大小。
  </simpara>
- <para>
-  <informalexample>
-   <programlisting role="php">
-<![CDATA[
-<?php
-$people = Array(
-        Array('name' => 'Kalle', 'salt' => 856412), 
-        Array('name' => 'Pierre', 'salt' => 215863)
-        );
 
-for($i = 0, $size = count($people); $i < $size; ++$i)
-{
-    $people[$i]['salt'] = rand(000000, 999999);
-}
-?>
-]]>
-   </programlisting>
-  </informalexample>
- </para>  
+ <note>
+  <simpara>
+   <type>array</type> 的大小与数组一起存储，这意味着调用内置函数 <function>count</function>
+   不需要逐个数元素，不会造成性能问题。这不适用于 <constant>COUNT_RECURSIVE</constant>，该常量会遍历整个数组。对实现了
+   <interfacename>Countable</interfacename> 的对象使用 <function>count</function> 时也需要小心，因为此类调用可能开销更大。
+  </simpara>
+ </note>
+
+ <note>
+  <simpara>
+   <literal>for</literal> 循环不是遍历数组的推荐方式。&foreach; 循环专门为此设计，通常更加方便。
+  </simpara>
+ </note>
 </sect1>
 
 <!-- Keep this comment at the end of the file

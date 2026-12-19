@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Revision$ -->
+<!-- EN-Revision: 6b099f8dcc7a8f4a6863a6149d7cd97c7f43c470 Maintainer: mowangjuanzi Status: ready -->
+<sect1 xml:id="control-structures.try-catch" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <title>try...catch</title>
+ <sect2 xml:id="control-structures.try" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>try</title>
+  <?phpdoc print-version-for="try"?>
+  <simpara>
+   &try; 块界定一段代码，该段代码可能 &throw; 需要处理的 <exceptionname>Throwable</exceptionname>
+   错误。&try; 块<emphasis>必须</emphasis>至少有一个对应的 &catch; 或 &finally; 块。
+  </simpara>
+  <simpara>
+   当 &try; 块中抛出 <exceptionname>Throwable</exceptionname> 错误时，PHP
+   会尝试查找第一个匹配的 &catch; 块来处理该错误。如果找不到，调用栈会逐层展开，直到找到匹配的
+   &catch; 块或到达全局作用域。未捕获的对象随后会交给通过 <function>set_exception_handler</function>
+   设置的异常处理程序（如果已设置）；否则，脚本会以致命错误终止。
+  </simpara>
+ </sect2>
+ <sect2 xml:id="control-structures.catch" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>catch</title>
+  <?phpdoc print-version-for="catch"?>
+  <simpara>
+   &catch; 块定义如何响应抛出的 <exceptionname>Throwable</exceptionname> 错误。&catch; 
+   块可以指定能处理的一个或多个 <exceptionname>Throwable</exceptionname>
+   子类（最常见的是 <exceptionname>Exception</exceptionname>），并可选择指定接收该异常的变量。
+  </simpara>
+  <simpara>
+   第一个与抛出 <exceptionname>Throwable</exceptionname> 对象的类所匹配的
+   &catch; 块会处理该错误。执行完 &catch; 块后会恢复正常执行，不会进入其他匹配的 &catch; 块。
+  </simpara>
+  <note>
+   <simpara>
+    <emphasis>不</emphasis>建议捕获 <exceptionname>Error</exceptionname>
+    对象，因为这类对象表示编程错误。
+   </simpara>
+  </note>
+  <example>
+   <title>捕获 Exception</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+try {
+    throw new Exception('Error');
+} catch (Exception $e) {
+    echo 'Caught exception: ', $e->getMessage(), "\n";
+}
+
+// 继续执行
+echo "Hello World\n";
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+Caught exception: Error
+Hello World
+]]>
+   </screen>
+  </example>
+
+  <simpara>
+   自 PHP 7.1.0 起，&catch; 块可以使用管道符（<literal>|</literal>）指定该块要处理的
+   <exceptionname>Throwable</exceptionname> 子类的联合类型。当不同类层次结构中的不同异常需要以相同方式处理时，这种写法很有用。
+  </simpara>
+  <example>
+   <title>捕获类的联合类型</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+
+class MyException extends Exception { }
+
+class MyOtherException extends Exception { }
+
+class Test {
+    public function testing() {
+        try {
+            throw new MyException();
+        } catch (MyException | MyOtherException $e) {
+            var_dump(get_class($e));
+        }
+    }
+}
+
+$foo = new Test;
+$foo->testing();
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+string(11) "MyException"
+]]>
+   </screen>
+  </example>
+
+  <simpara>
+   可以使用多个 &catch; 块以不同方式处理不同类别的
+   <exceptionname>Throwable</exceptionname> 错误。
+  </simpara>
+  <example>
+   <title>多个 catch 块</title>
+   <programlisting role="php" annotations="non-interactive">
+<![CDATA[
+<?php
+try {
+    do_something_io_related();
+} catch (FileNotFoundException $e) {
+    // 仅捕获 FileNotFoundException 并在此情况下做处理
+} catch (MissingPermissionException $e) {
+    // 仅捕获 MissingPermissionException 并在此情况下做不同处理
+}
+]]>
+   </programlisting>
+  </example>
+
+  <simpara>
+   在 &catch; 块中，可以抛出（或重新抛出）<exceptionname>Throwable</exceptionname>。
+  </simpara>
+  <example>
+   <title>嵌套异常</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+
+class MyException extends Exception { }
+
+class Test {
+    public function testing() {
+        try {
+            try {
+                throw new MyException('foo!');
+            } catch (MyException $e) {
+                // 重新抛出
+                throw $e;
+            }
+        } catch (Exception $e) {
+            var_dump($e->getMessage());
+        }
+    }
+}
+
+$foo = new Test;
+$foo->testing();
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+string(4) "foo!"
+]]>
+   </screen>
+  </example>
+  <caution>
+   <simpara>
+    相邻的 &catch; 块<emphasis>不会</emphasis>捕获在 &catch; 块内抛出的对象。
+   </simpara>
+   <example>
+    <title>顺序排列的 catch 块</title>
+    <programlisting role="php">
+<![CDATA[
+<?php
+
+class A extends Exception {}
+class B extends Exception {}
+
+try {
+    throw new A;
+} catch (A $e) {
+    throw new B;
+} catch (B) {
+    echo 'Hello';
+}
+
+]]>
+    </programlisting>
+    &example.outputs.similar;
+    <screen>
+<![CDATA[
+Fatal error: Uncaught B in /in/K8Tl9:9
+Stack trace:
+#0 {main}
+  thrown in /in/K8Tl9 on line 9
+]]>
+    </screen>
+   </example>
+  </caution>
+
+  <simpara>
+   自 PHP 8.0.0 起，捕获
+   <exceptionname>Throwable</exceptionname> 时的变量名可选。如果未指定，&catch; 块仍会执行，但无法访问抛出的对象。
+  </simpara>
+  <example>
+   <title>省略捕获变量</title>
+   <simpara>仅自 PHP 8.0.0 起允许</simpara>
+   <programlisting role="php">
+<![CDATA[
+<?php
+
+class SpecificException extends Exception {}
+
+function test() {
+    throw new SpecificException('Oopsie');
+}
+
+try {
+    test();
+} catch (SpecificException) {
+    print "A SpecificException was thrown, but we don't care about the details.";
+}
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+A SpecificException was thrown, but we don't care about the details.
+]]>
+   </screen>
+  </example>
+  <simpara>
+   有关 <exceptionname>Throwable</exceptionname> 层次结构以及如何定义自定义异常，参见<link
+   linkend="language.error-handling.throwable">错误处理</link>章节。
+  </simpara>
+ </sect2>
+</sect1>
