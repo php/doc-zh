@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 651fad6c6677036edd2871bb78199e17586a3acd Maintainer: HonestQiao Status: ready -->
+<!-- EN-Revision: 5e26d11dc3f606b25c95467df22f9469636781f9 Maintainer: HonestQiao Status: ready -->
 <!-- CREDITS: mowangjuanzi, Luffy --> 
 <refentry xml:id="function.array-unique" xmlns="http://docbook.org/ns/docbook">
  <refnamediv>
@@ -20,12 +20,12 @@
    <parameter>array</parameter> 作为输入并返回没有重复值的新数组。
   </para>
   <para>
-   注意键名保留不变。如果在指定了 <parameter>flags</parameter> 时存在多个相等的元素，会保留第一个相等的元素的键（key）和值（value）。
+   注意 key 会保留不变。如果在指定了 <parameter>flags</parameter> 时存在多个相等的元素，会保留第一个相等元素的 key 和值。
   </para>
   <note>
    <simpara>
     当且仅当 <literal>(string) $elem1 === (string) $elem2</literal>
-    时两个单元被认为相同。例如，字符串表达一样时，会使用首个元素。
+    时两个单元视为相同。例如，字符串表达一样时，会使用首个元素。
    </simpara>
   </note>
  </refsect1>
@@ -46,13 +46,19 @@
      <term><parameter>flags</parameter></term>
      <listitem>
       <para>
-       第二个可选参数<parameter>flags</parameter> 可用于修改比较行为：
+       第二个可选参数 <parameter>flags</parameter> 可用于修改比较行为：
       </para>
       <para>
-       比较类型标记：
+       比较类型 flag：
        <itemizedlist>
         <listitem>
-         <simpara><constant>SORT_REGULAR</constant> - 按照通常方法比较（不修改类型）</simpara>
+          <simpara><constant>SORT_REGULAR</constant> - 按照通常方法比较（不修改类型）</simpara>
+         <note>
+          <simpara>
+           将 <constant>SORT_REGULAR</constant> 与混合了数字字符串和非数字字符串的数组一起使用时，先排序后比较的算法可能不会把相等元素放在相邻位置，从而在结果中留下重复项。使用
+           <constant>SORT_STRING</constant> 可以避免此问题。
+          </simpara>
+         </note>
         </listitem>
         <listitem>
          <simpara><constant>SORT_NUMERIC</constant> - 按照数字形式比较</simpara>
@@ -94,9 +100,9 @@
       <row>
        <entry>7.2.0</entry>
        <entry>
-        如果 <parameter>flags</parameter> 是 <constant>SORT_STRING</constant>，
-        之前会复制 <parameter>array</parameter> 并移除非唯一数组（之后并不打包数组），
-        现在是通过添加唯一元素来生成新数组。这可能会导致不同的数字索引。
+        如果 <parameter>flags</parameter> 是 <constant>SORT_STRING</constant>，返回的数组通过将唯一元素添加到新数组构建；以前会复制
+        <parameter>array</parameter> 并移除其中的非唯一元素。两者在相同 key 下包含相同的元素，但如果具有最大整数 key
+        的元素也在移除之列，则向返回数组追加元素时生成的索引会不同于 <parameter>array</parameter> 本应生成的索引。
        </entry>
       </row>
      </tbody>
@@ -152,8 +158,10 @@ var_dump($result);
     <screen role="php">
 <![CDATA[
 array(2) {
-  [0] => int(4)
-  [2] => string(1) "3"
+  [0]=>
+  int(4)
+  [2]=>
+  string(1) "3"
 }
 ]]>
     </screen>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 2e60c5134e7a847c99f81eb3f7ecee1f5efeeace Maintainer: Avenger Status: ready -->
+<!-- EN-Revision: 5b7d0e3c7a1339ef0871851e4611dafcc75c4fb5 Maintainer: Avenger Status: ready -->
 <!-- CREDITS: Luffy, mowangjuanzi -->
 <refentry xml:id="function.array-merge" xmlns="http://docbook.org/ns/docbook">
  <refnamediv>
@@ -17,11 +17,11 @@
    将一个或多个数组的单元合并起来，一个数组中的值附加在前一个数组的后面。返回作为结果的数组。
   </para>
   <para>
-   如果输入的数组中有相同的字符串键名，则该键名后面的值将覆盖前一个值。然而，如果数组包含数字键名，后面的值将
+   如果输入的数组中有相同的字符串 key，则该 key 后面的值将覆盖前一个值。然而，如果数组包含数字 key，后面的值将
    <emphasis role="strong">不会</emphasis> 覆盖原来的值，而是附加到后面。
   </para>
   <para>
-   如果输入的数组存在以数字作为索引的内容，则这项内容的键名会以连续方式重新索引。
+   如果输入的数组存在以数字作为索引的内容，则这项内容的 key 会以连续方式重新索引。
   </para>
  </refsect1>
  <refsect1 role="parameters">
@@ -45,6 +45,13 @@
    返回合并后的结果数组。如果参数为空，则返回空 &array;。
   </para>
  </refsect1>
+ <refsect1 role="errors">
+  &reftitle.errors;
+  <simpara>
+   从 PHP 8.0.0 起，如果任何参数不是数组，则抛出 <exceptionname>TypeError</exceptionname>。在
+   PHP 8.0.0 之前，会发出 <constant>E_WARNING</constant> 并改为返回 &null;。
+  </simpara>
+ </refsect1>
 
  <refsect1 role="changelog">
   &reftitle.changelog;
@@ -58,6 +65,13 @@
       </row>
      </thead>
      <tbody>
+      <row>
+       <entry>8.0.0</entry>
+       <entry>
+        如果任何参数不是数组，现在会抛出 <exceptionname>TypeError</exceptionname>。以前会引发
+        <constant>E_WARNING</constant> 并返回 &null;。
+       </entry>
+      </row>
       <row>
        <entry>7.4.0</entry>
        <entry>
@@ -78,11 +92,13 @@
     <programlisting role="php">
 <![CDATA[
 <?php
-$array1 = array("color" => "red", 2, 4);
-$array2 = array("a", "b", "color" => "green", "shape" => "trapezoid", 4);
+
+$array1 = ["color" => "red", 2, 4];
+$array2 = ["a", "b", "color" => "green", "shape" => "trapezoid", 4];
+
 $result = array_merge($array1, $array2);
+
 print_r($result);
-?>
 ]]>
     </programlisting>
     &example.outputs;
@@ -108,15 +124,17 @@ Array
     <programlisting role="php">
 <![CDATA[
 <?php
-$array1 = array();
-$array2 = array(1 => "data");
+
+$array1 = [];
+$array2 = [1 => "data"];
+
 $result = array_merge($array1, $array2);
+
 print_r($result);
-?>
 ]]>
     </programlisting>
     <para>
-     别忘了数字键名将会被重新编号！
+     别忘了数字 key 将会重新编号！
     </para>
     <screen role="php">
 <![CDATA[
@@ -134,15 +152,17 @@ Array
     <programlisting role="php">
 <![CDATA[
 <?php
-$array1 = array(0 => 'zero_a', 2 => 'two_a', 3 => 'three_a');
-$array2 = array(1 => 'one_b', 3 => 'three_b', 4 => 'four_b');
+
+$array1 = [0 => 'zero_a', 2 => 'two_a', 3 => 'three_a'];
+$array2 = [1 => 'one_b', 3 => 'three_b', 4 => 'four_b'];
+
 $result = $array1 + $array2;
+
 var_dump($result);
-?>
 ]]>
     </programlisting>
     <para>
-     第一个数组的键名将会被保留。在两个数组中存在相同的键名时，第一个数组中的同键名的元素将会被保留，第二个数组中的元素将会被忽略。
+     第一个数组的 key 将会保留。在两个数组中存在相同的 key 时，第一个数组中的同 key 元素将会保留，第二个数组中的元素将会忽略。
     </para>
 
     <screen role="php">
@@ -159,31 +179,6 @@ array(5) {
   [4]=>
   string(6) "four_b"
 }
-]]>
-    </screen>
-   </example>
-  </para>
-  <para>
-   <example>
-    <title><function>array_merge</function> 合并非数组的类型</title>
-    <programlisting role="php">
-<![CDATA[
-<?php
-$beginning = 'foo';
-$end = array(1 => 'bar');
-$result = array_merge((array) $beginning, (array) $end);
-print_r($result);
-?>
-]]>
-    </programlisting>
-    &example.outputs;
-    <screen role="php">
-<![CDATA[
-Array
-(
-    [0] => foo
-    [1] => bar
-)
 ]]>
     </screen>
    </example>

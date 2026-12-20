@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 8bf3587d8f70239a65d9aa44d42ced8a696a3e86 Maintainer: 邹松 Status: ready -->
+<!-- EN-Revision: b91033ba3d6831cfa2ef6745150cd5d6b4af65c9 Maintainer: 邹松 Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
 <refentry xml:id="function.array-column" xmlns="http://docbook.org/ns/docbook">
  <refnamediv>
@@ -16,12 +16,15 @@
    <methodparam choice="opt"><type class="union"><type>int</type><type>string</type><type>null</type></type><parameter>index_key</parameter><initializer>&null;</initializer></methodparam>
   </methodsynopsis>
   <para>
-   <function>array_column</function> 返回
-   <parameter>array</parameter> 中键名为
-   <parameter>column_key</parameter> 的一列值。 如果指定了可选参数
-   <parameter>index_key</parameter>，则使用输入数组中
-   <parameter>index_key</parameter> 列的值将作为返回数组中对应值的键。
+   <function>array_column</function> 返回 <parameter>array</parameter> 中 key 为 <parameter>column_key</parameter>
+   的一列值。 如果指定了可选参数 <parameter>index_key</parameter>，则使用输入数组中 <parameter>index_key</parameter>
+   列的值将作为返回数组中对应值的 key。
   </para>
+  <simpara>
+   将 <parameter>array</parameter> 视为行列表，每一行本身是数组或对象；列是每一行中由 <parameter>column_key</parameter>
+   指定名称的条目或属性。既不是数组也不是对象的行，以及缺少该条目或属性的行，会直接跳过而不产生任何诊断信息。<parameter>array</parameter>
+   的 key 永远不会保留。
+  </simpara>
  </refsect1>
  <refsect1 role="parameters">
   &reftitle.parameters;
@@ -30,31 +33,29 @@
     <varlistentry>
      <term><parameter>array</parameter></term>
      <listitem>
-      <para>
-       多维数组或对象数组，从中提取一列值。
-       如果提供的是对象数组，只有 public 的属性会被直接取出。
-       如果想取出 private 和 protected 的属性，类必须实现
-       <function>__get</function> 和 <function>__isset</function> 魔术方法。
-      </para>
+      <simpara>
+       行元素为数组或对象的列表，从中提取一列值。如果某行是对象，则直接读取 public 属性。要读取不可公开访问的属性，类必须同时实现
+       <link linkend="object.get">__get()</link> 和 <link linkend="object.isset">__isset()</link> 魔术方法：没有
+       <link linkend="object.isset">__isset()</link> 时会跳过该行；有 <link linkend="object.isset">__isset()</link>
+       但没有 <link linkend="object.get">__get()</link> 时会抛出 <exceptionname>Error</exceptionname>。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry>
      <term><parameter>column_key</parameter></term>
      <listitem>
-      <para>
-       需要返回值的列。它可以是索引数组的列索引，或者是关联数组的列的键，也可以是属性名。
-       也可以是 &null; ，此时将返回整个数组（配合
+      <simpara>
+       需要返回值的列。此参数可以是索引数组的列索引，或者是关联数组的列的 key，也可以是属性名。也可以是 &null; ，此时将返回完整的行（配合
        <parameter>index_key</parameter> 参数来重新索引数组时非常好用）。
-      </para>
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry>
      <term><parameter>index_key</parameter></term>
      <listitem>
       <para>
-       作为返回数组的索引/键的列。它可以是该列的整数索引，或者字符串键值。
-       该值会像数组键一样被 <link linkend="language.types.array.key-casts">强制转换</link>
-       （但是，在 PHP 8.0.0 之前，也被允许支持转换为字符串对象）。
+       作为返回数组的索引/key 的列。此参数可以是该列的整数 key，或者字符串 key 名称。该值会像数组 key 一样进行<link
+       linkend="language.types.array.key-casts">强制转换</link>（但是，在 PHP 8.0.0 之前，也允许支持转换为字符串对象）。
       </para>
      </listitem>
     </varlistentry>
@@ -63,9 +64,9 @@
  </refsect1>
  <refsect1 role="returnvalues">
   &reftitle.returnvalues;
-  <para>
-   返回输入数组中单列值的数组。
-  </para>
+  <simpara>
+   返回输入数组中单列值的数组。如果 <parameter>column_key</parameter> 为 &null;，则返回行本身。
+  </simpara>
  </refsect1>
  <refsect1 role="changelog">
   &reftitle.changelog;
@@ -84,6 +85,18 @@
        <entry>
         <parameter>index_key</parameter> 参数指定的列中的对象不再强制转换为字符串，而是会抛出
         <classname>TypeError</classname>。
+       </entry>
+      </row>
+      <row>
+       <entry>7.1.0</entry>
+       <entry>
+        现在会遵循属性可见性。以前会直接读取 protected 和 private 属性。
+       </entry>
+      </row>
+      <row>
+       <entry>7.0.0</entry>
+       <entry>
+        <parameter>array</parameter> 的行现在既可以是数组，也可以是对象。
        </entry>
       </row>
      </tbody>
@@ -147,7 +160,7 @@ Array
   <para>
    <example>
     <title>
-     从结果集中总取出 last_name 列，用相应的“id”作为键值
+     从结果集中总取出 last_name 列，用相应的“id”作为 key
     </title>
     <programlisting role="php">
 <![CDATA[
@@ -243,7 +256,8 @@ Array
   <para>
    <example>
     <title>
-     通过 <function>__isset</function> 和 <function>__get</function> 魔术方法从对象中获取 private 属性的 "name" 列。
+     通过 <link linkend="object.isset">__isset()</link> 和 <link linkend="object.get">__get()</link>
+     魔术方法从对象中获取 private 属性的 "name" 列。
     </title>
     <programlisting role="php">
 <![CDATA[
@@ -291,7 +305,7 @@ Array
 ]]>
     </screen>
    </example>
-   如果不提供 <function>__isset</function>，会返回空数组。
+   如果不提供 <link linkend="object.isset">__isset()</link>，返回的数组中不会包含该对象的条目。
   </para>
  </refsect1>
 

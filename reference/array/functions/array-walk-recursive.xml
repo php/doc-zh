@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: cec5275f23d2db648df30a5702b378044431be97 Maintainer: HonestQiao Status: ready -->
-<!-- CREDITS: Luffy -->
+<!-- EN-Revision: 4c2db1484165f4b990f0541da6cfe0cf713e8973 Maintainer: HonestQiao Status: ready -->
+<!-- CREDITS: Luffy, mowangjuanzi -->
 <refentry xml:id="function.array-walk-recursive" xmlns="http://docbook.org/ns/docbook">
  <refnamediv>
   <refname>array_walk_recursive</refname>
@@ -19,6 +19,10 @@
    将用户自定义函数 <parameter>callback</parameter> 应用到
    <parameter>array</parameter> 数组中的每个单元。本函数会递归到更深层的数组中去。
   </para>
+  <simpara>
+   允许将对象作为 <parameter>array</parameter> 传入，并会像先<link
+   linkend="language.types.array.casting">强制转换</link>为数组一样处理。无论函数开始时传入的是数组还是对象，都不会递归进入内部对象。
+  </simpara>
  </refsect1>
  <refsect1 role="parameters">
   &reftitle.parameters;
@@ -37,13 +41,14 @@
      <listitem>
       <para>
        典型情况下
-   <parameter>callback</parameter> 接受两个参数。<parameter>array</parameter>
-   参数的值作为第一个，键名作为第二个。
+       <parameter>callback</parameter> 接受两个参数。<parameter>array</parameter>
+       参数的值作为第一个，key 作为第二个。
       </para>
       <note>
        <para>
         如果 <parameter>callback</parameter> 需要直接作用于数组中的值，则给
-         <parameter>callback</parameter> 的第一个参数指定为<link linkend="language.references">引用</link>。这样任何对这些单元的改变也将会改变原始数组本身。
+        <parameter>callback</parameter> 的第一个参数指定为<link
+        linkend="language.references">引用</link>。这样任何对这些单元的改变也将会改变原始数组本身。
        </para>
       </note>
      </listitem>
@@ -53,7 +58,7 @@
      <listitem>
       <para>
        如果提供了可选参数
-        <parameter>arg</parameter>，将被作为第三个参数传递给 <parameter>callback</parameter>。
+       <parameter>arg</parameter>，将作为第三个参数传递给 <parameter>callback</parameter>。
       </para>
      </listitem>
     </varlistentry>
@@ -69,6 +74,13 @@
   </para>
  </refsect1>
 
+ <refsect1 role="errors">
+  &reftitle.errors;
+  <simpara>
+   如果遇到递归数组，则抛出 <exceptionname>Error</exceptionname>。
+  </simpara>
+ </refsect1>
+
  <refsect1 role="changelog">
   &reftitle.changelog;
   <para>
@@ -82,6 +94,12 @@
      </thead>
      <tbody>
       &return.type.true;
+      <row>
+       <entry>8.0.0</entry>
+       <entry>
+        如果遇到递归数组，现在会抛出 <exceptionname>Error</exceptionname>。以前会引发 <constant>E_WARNING</constant>。
+       </entry>
+      </row>
      </tbody>
     </tgroup>
    </informaltable>
@@ -92,7 +110,7 @@
   &reftitle.examples;
   <para>
    <example>
-    <title><function>array_walk_recursive</function> 例子</title>
+    <title><function>array_walk_recursive</function> 示例</title>
     <programlisting role="php">
 <![CDATA[
 <?php
@@ -117,8 +135,45 @@ sour holds lemon
 ]]>
     </screen>
     <para>
-     注意上例中的键 '<literal>sweet</literal>' 并没有显示出来。任何其值为 <type>array</type> 的键都不会被传递到回调函数中去。
+     注意上面的示例中的 key '<literal>sweet</literal>' 并没有显示出来。任何其值为 <type>array</type> 的 key 都不会传递到回调函数中去。
     </para>
+   </example>
+  </para>
+  <simpara>
+   通过引用传递回调参数，<function>array_walk_recursive</function> 也可以用于原地更新值。
+  </simpara>
+  <para>
+   <example>
+    <title>原地更新值</title>
+    <programlisting role="php">
+<![CDATA[
+<?php
+$sweet = ['a' => 'apple', 'b' => 'banana'];
+$fruits = ['sweet' => $sweet, 'sour' => 'lemon'];
+
+function test_update(&$item)
+{
+    $item = strtoupper($item);
+}
+
+function test_print($item, $key)
+{
+    echo "$key holds $item\n";
+}
+
+array_walk_recursive($fruits, 'test_update');
+array_walk_recursive($fruits, 'test_print');
+?>
+]]>
+    </programlisting>
+    &example.outputs;
+    <screen>
+<![CDATA[
+a holds APPLE
+b holds BANANA
+sour holds LEMON
+]]>
+    </screen>
    </example>
   </para>
  </refsect1>
