@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: d6f54016d62904cfd8200604aadd5e3f0d9bad97 Maintainer: daijie Status: ready -->
+<!-- EN-Revision: 73e64035e0fc8b0d86e37ad31a45cf26bcf001f1 Maintainer: daijie Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
 <sect1 xml:id="language.oop5.anonymous" xmlns="http://docbook.org/ns/docbook">
  <title>匿名类</title>
@@ -37,7 +37,7 @@ $util->setLogger(new class {
  </informalexample>
 
  <para>
-  可以传递参数到匿名类的构造器，也可以继承其他类、实现接口（implement interface），以及像其他普通的类一样使用 trait：
+  可以传递参数到匿名类的构造器，也可以继承其它类、实现接口（implement interface），以及像其它普通的类一样使用 trait：
  </para>
 
  <informalexample>
@@ -73,7 +73,7 @@ object(class@anonymous)#1 (1) {
  </informalexample>
 
  <para>
-  匿名类被嵌套进普通 Class 后，不能访问这个外部类（Outer class）的 private（私有）、protected（受保护）方法或者属性。
+  匿名类嵌套进普通 Class 后，不能访问这个外部类（Outer class）的 private（私有）、protected（受保护）方法或者属性。
   为了访问外部类（Outer class）protected 属性或方法，匿名类可以 extend（扩展）此外部类。
   为了使用外部类（Outer class）的 private 属性，必须通过构造器传进来：
  </para>
@@ -122,9 +122,9 @@ echo (new Outer)->func2()->func3();
   </screen>
  </informalexample>
 
- <para>
-  声明的同一个匿名类，所创建的对象都是这个类的实例。
- </para>
+ <simpara>
+  声明的同一个匿名类，所创建的对象都是这个类的实例，并共享该类的<link linkend="language.oop5.static">静态属性</link>。
+ </simpara>
 
  <informalexample>
   <programlisting role="php">
@@ -132,28 +132,34 @@ echo (new Outer)->func2()->func3();
 <?php
 function anonymous_class()
 {
-    return new class {};
+    return new class {
+        public static $count = 0;
+    };
 }
 
-if (get_class(anonymous_class()) === get_class(anonymous_class())) {
-    echo 'same class';
-} else {
-    echo 'different class';
-}]]>
- </programlisting>
- &example.outputs;
- <screen>
+$first = anonymous_class();
+$second = anonymous_class();
+
+var_dump(get_class($first) === get_class($second));
+echo ++$first::$count, "\n";
+echo ++$second::$count, "\n";
+]]>
+  </programlisting>
+  &example.outputs;
+  <screen>
 <![CDATA[
-same class
+bool(true)
+1
+2
 ]]>
   </screen>
  </informalexample>
 
  <note>
-  <para>
+  <simpara>
    注意，匿名类的名称是通过引擎赋予的，如下例所示。
    由于实现的细节，不应该去依赖这个类名。
-  </para>
+  </simpara>
   <informalexample>
    <programlisting role="php">
 <![CDATA[
@@ -161,7 +167,7 @@ same class
 echo get_class(new class {});
 ]]>
   </programlisting>
-  &example.outputs.similar;
+   &example.outputs.similar;
   <screen>
 <![CDATA[
 class@anonymous/in/oNi1A0x7f8636ad2021

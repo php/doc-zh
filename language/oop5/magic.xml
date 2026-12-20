@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 5e15a6c3e4d5819102361ae78e73c90a06238c8a Maintainer: Haohappy Status: ready -->
+<!-- EN-Revision: cf7dcffba0ab8ce14dbfd6019f2861f5a6843ed5 Maintainer: Haohappy Status: ready -->
 <!-- CREDITS: Luffy, mowangjuanzi -->
  <sect1 xml:id="language.oop5.magic" xmlns="http://docbook.org/ns/docbook">
   <title>魔术方法</title>
-  <para>
+  <simpara>
    魔术方法是一种特殊的方法，当对对象执行某些操作时会覆盖 PHP 的默认操作。
-  </para>
+  </simpara>
   <caution>
    <simpara>
     PHP 保留所有以 <literal>__</literal> 开头的方法名称。
@@ -14,7 +14,7 @@
    </simpara>
   </caution>
   <para>
-   下列方法名被认为是魔术方法：
+   下列方法名视为魔术方法：
    <!-- Should be an itemized list ? -->
    <link linkend="object.construct">__construct()</link>、
    <link linkend="object.destruct">__destruct()</link>、
@@ -24,10 +24,10 @@
    <link linkend="object.set">__set()</link>、
    <link linkend="object.isset">__isset()</link>、
    <link linkend="object.unset">__unset()</link>、
-   <link linkend="object.sleep">__sleep()</link>、
-   <link linkend="object.wakeup">__wakeup()</link>、
    <link linkend="object.serialize">__serialize()</link>、
    <link linkend="object.unserialize">__unserialize()</link>、
+   <link linkend="object.sleep">__sleep()</link>、
+   <link linkend="object.wakeup">__wakeup()</link>、
    <link linkend="object.tostring">__toString()</link>、
    <link linkend="object.invoke">__invoke()</link>、
    <link linkend="object.set-state">__set_state()</link>、
@@ -56,89 +56,6 @@
    </para>
   </warning>
  
-  <sect2 xml:id="language.oop5.magic.sleep">
-   <title>
-    <link linkend="object.sleep">__sleep()</link> 和
-    <link linkend="object.wakeup">__wakeup()</link>
-   </title>
-   
-   <methodsynopsis xml:id="object.sleep">
-    <modifier>public</modifier> <type>array</type><methodname>__sleep</methodname>
-    <void/>
-   </methodsynopsis>
-   <methodsynopsis xml:id="object.wakeup">
-    <modifier>public</modifier> <type>void</type><methodname>__wakeup</methodname>
-    <void/>
-   </methodsynopsis>
-   
-   <para>
-    <function>serialize</function> 函数会检查类中是否存在一个魔术方法
-    <link linkend="object.sleep">__sleep()</link>。如果存在，该方法会先被调用，然后才执行序列化操作。此功能可以用于清理对象，并返回一个包含对象中所有应被序列化的变量名称的数组。
-    如果该方法未返回任何内容，则 &null; 被序列化，并产生一个 <constant>E_NOTICE</constant> 级别的错误。
-    </para>
-   <note>
-    <para>
-     <link linkend="object.sleep">__sleep()</link> 不能返回父类的私有成员的名字。这样做会产生一个
-     <constant>E_NOTICE</constant> 级别的错误。使用
-     <link linkend="object.serialize">__serialize()</link> 接口替代。
-    </para>
-   </note>
-   <note>
-    <para>
-     自 PHP 8.0.0 起，<link linkend="object.sleep">__sleep()</link> 的返回值不是数组会生成 warning。之前生成 notice。
-    </para>
-   </note>
-   <para>
-    <link linkend="object.sleep">__sleep()</link> 方法常用于提交未提交的数据，或类似的清理操作。同时，如果有一些很大的对象，但不需要全部保存，这个功能就很好用。
-   </para>
-   <para>
-    与之相反，<function>unserialize</function> 会检查是否存在一个 <link linkend="object.wakeup">__wakeup()</link>
-    方法。如果存在，则会先调用 <literal>__wakeup</literal> 方法，预先准备对象需要的资源。
-   </para>
-   <para>
-    <link linkend="object.wakeup">__wakeup()</link> 经常用在反序列化操作中，例如重新建立数据库连接，或执行其它初始化操作。
-   </para>
-   <example>
-    <title>Sleep 和 wakeup</title>
-    <programlisting role="php">
-<![CDATA[
-<?php
-class Connection 
-{
-    protected $link;
-    private $server, $username, $password, $db;
-    
-    public function __construct($server, $username, $password, $db)
-    {
-        $this->server = $server;
-        $this->username = $username;
-        $this->password = $password;
-        $this->db = $db;
-        $this->connect();
-    }
-    
-    private function connect()
-    {
-        $this->link = mysql_connect($this->server, $this->username, $this->password);
-        mysql_select_db($this->db, $this->link);
-    }
-    
-    public function __sleep()
-    {
-        return array('server', 'username', 'password', 'db');
-    }
-    
-    public function __wakeup()
-    {
-        $this->connect();
-    }
-}
-?>
-]]>
-    </programlisting>
-   </example>
-  </sect2>
-
   <sect2 xml:id="language.oop5.magic.serialize">
    <title>
     <link linkend="object.serialize">__serialize()</link> 和
@@ -155,17 +72,17 @@ class Connection
    </methodsynopsis>
 
    <para>
-    <function>serialize</function> 函数会检查类中是否存在一个魔术方法
+    <function>serialize</function> 函数会检查类中是否存在魔术方法
     <link linkend="object.serialize">__serialize()</link> 
-    。如果存在，该方法将在任何序列化之前优先执行。它必须以一个代表对象序列化形式的 键/值 成对的关联数组形式来返回，如果没有返回数组，将会抛出一个
+    。如果存在，该方法将在任何序列化之前优先执行。它必须以代表对象序列化形式的 key/value 成对的关联数组形式来返回，如果没有返回数组，将会抛出
     <classname>TypeError</classname> 错误。
    </para>
    <note>
     <para>
      如果类中同时定义了 <link linkend="object.serialize">__serialize()</link> 和 <link linkend="object.sleep">__sleep()</link>
-     两个魔术方法，则只有 <link linkend="object.serialize">__serialize()</link> 方法会被调用。
-     <link linkend="object.sleep">__sleep()</link> 方法会被忽略掉。如果对象实现了 <link linkend="class.serializable">Serializable</link>
-     接口，接口的 <literal>serialize()</literal> 方法会被忽略，做为代替类中的 <link linkend="object.serialize">__serialize()</link> 方法会被调用。
+     两个魔术方法，则只会调用 <link linkend="object.serialize">__serialize()</link> 方法，忽略
+     <link linkend="object.sleep">__sleep()</link> 方法。如果对象实现了 <link linkend="class.serializable">Serializable</link>
+     接口，则忽略接口的 <literal>serialize()</literal> 方法，改为调用类中的 <link linkend="object.serialize">__serialize()</link> 方法。
     </para>
    </note>
    <para>
@@ -181,12 +98,12 @@ class Connection
    <note>
     <para>
      如果类中同时定义了 <link linkend="object.unserialize">__unserialize()</link> 和 <link linkend="object.wakeup">__wakeup()</link>
-     两个魔术方法，则只有 <link linkend="object.unserialize">__unserialize()</link> 方法会生效，<link linkend="object.wakeup">__wakeup()</link> 方法会被忽略。
+     两个魔术方法，则只有 <link linkend="object.unserialize">__unserialize()</link> 方法生效，忽略 <link linkend="object.wakeup">__wakeup()</link> 方法。
     </para>
    </note>
    <note>
     <para>
-      此特性自 PHP 7.4.0 起可用。
+     此特性自 PHP 7.4.0 起可用。
     </para>
    </note>
    <example>
@@ -235,6 +152,93 @@ class Connection
    </example>
   </sect2>
 
+ <sect2 xml:id="language.oop5.magic.sleep">
+  <title>
+   <link linkend="object.sleep">__sleep()</link> 和
+   <link linkend="object.wakeup">__wakeup()</link>
+  </title>
+
+  <warning>
+   <simpara>
+    此序列化机制自 PHP 8.5.0 起处于软弃用状态，为向后兼容而保留。但新代码和现有代码都应迁移为使用
+    <link linkend="object.serialize">__serialize()</link> 和
+    <link linkend="object.unserialize">__unserialize()</link> 魔术方法。
+   </simpara>
+  </warning>
+   
+  <methodsynopsis xml:id="object.sleep">
+   <modifier>public</modifier> <type>array</type><methodname>__sleep</methodname>
+   <void/>
+  </methodsynopsis>
+  <methodsynopsis xml:id="object.wakeup">
+   <modifier>public</modifier> <type>void</type><methodname>__wakeup</methodname>
+   <void/>
+  </methodsynopsis>
+   
+  <para>
+   <function>serialize</function> 函数会检查类中是否存在魔术方法
+   <link linkend="object.sleep">__sleep()</link>。如果存在，会先调用该方法，然后才执行序列化操作。此功能可以用于清理对象，并返回包含对象中所有要序列化的变量名称的数组。
+   如果该方法未返回任何内容，则序列化 &null;，并产生 <constant>E_NOTICE</constant> 级别的错误。
+  </para>
+  <note>
+   <para>
+    <link linkend="object.sleep">__sleep()</link> 不能返回父类的私有成员的名字。这样做会产生
+    <constant>E_NOTICE</constant> 级别的错误。使用
+    <link linkend="object.serialize">__serialize()</link> 接口替代。
+   </para>
+  </note>
+  <note>
+   <para>
+    自 PHP 8.0.0 起，<link linkend="object.sleep">__sleep()</link> 的返回值不是数组会生成 warning。之前生成 notice。
+   </para>
+  </note>
+  <para>
+   <link linkend="object.sleep">__sleep()</link> 方法常用于提交未提交的数据，或类似的清理操作。同时，如果有一些很大的对象，但不需要全部保存，这个功能就很好用。
+  </para>
+  <para>
+   与之相反，<function>unserialize</function> 会检查是否存在名为 <link linkend="object.wakeup">__wakeup()</link> 的方法。如果存在，该方法可以重建对象可能拥有的任何资源。
+  </para>
+  <para>
+   <link linkend="object.wakeup">__wakeup()</link> 经常用在反序列化操作中，例如重新建立数据库连接，或执行其它初始化操作。
+  </para>
+  <example>
+   <title>Sleep 和 wakeup</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class Connection
+{
+    protected $link;
+    private $dsn, $username, $password;
+
+    public function __construct($dsn, $username, $password)
+    {
+        $this->dsn = $dsn;
+        $this->username = $username;
+        $this->password = $password;
+        $this->connect();
+    }
+
+    private function connect()
+    {
+        $this->link = new PDO($this->dsn, $this->username, $this->password);
+    }
+
+    public function __sleep()
+    {
+        return array('dsn', 'username', 'password');
+    }
+
+    public function __wakeup()
+    {
+        $this->connect();
+    }
+}?>
+]]>
+   </programlisting>
+  </example>
+ </sect2>
+
   <sect2 xml:id="language.oop5.magic.tostring">
    <title><link linkend="object.tostring">__toString()</link></title>
    <methodsynopsis xml:id="object.tostring">
@@ -243,18 +247,18 @@ class Connection
    </methodsynopsis>
    
    <para>
-    <link linkend="object.tostring">__toString()</link> 方法用于一个类被当成字符串时应怎样回应。例如
+    <link linkend="object.tostring">__toString()</link> 方法用于确定类当成字符串时的响应方式。例如
     <literal>echo $obj;</literal> 应该显示些什么。
    </para>
    <warning>
     <para>
-     从 PHP 8.0.0 起，返回值遵循标准的 PHP 类型语义，
-     这意味着如果禁用 <link linkend="language.types.declarations.strict">严格类型</link>
-     ，它将会强制转换为字符串。
+     从 PHP 8.0.0 起，返回值遵循标准的 PHP 类型语义，这意味着如果禁用<link
+     linkend="language.types.declarations.strict">严格类型</link>，在可能的情况下将会强制转换为 <type>string</type>。
     </para>
     <para>
-     如果启用<link linkend="language.types.declarations.strict">严格类型</link>，则声明的 <type>string</type> 类型将<emphasis>不会</emphasis>接受
-     <interfacename>Stringable</interfacename> 对象。如果需要这种行为，类型声明必须接受 <interfacename>Stringable</interfacename> 和 <type>string</type> 的联合类型。
+     如果启用<link linkend="language.types.declarations.strict">严格类型</link>，则声明的 <type>string</type>
+     类型将<emphasis>不会</emphasis>接受 <interfacename>Stringable</interfacename> 对象。如果需要这种行为，类型声明必须接受
+     <interfacename>Stringable</interfacename> 和 <type>string</type> 的联合类型。
     </para>
     <para>
      从 PHP 8.0.0 起，任何包含 <link linkend="object.tostring">__toString()</link>
@@ -281,7 +285,7 @@ class Connection
     <programlisting role="php">
 <![CDATA[
 <?php
-// 声明一个简单的类
+// 声明简单的类
 class TestClass
 {
     public $foo;
@@ -317,7 +321,7 @@ Hello
     <methodparam rep="repeat"><parameter>values</parameter></methodparam>
    </methodsynopsis>
    <para>
-    当尝试以调用函数的方式调用一个对象时，<link linkend="object.invoke">__invoke()</link> 方法会被自动调用。
+    当尝试以调用函数的方式调用对象时，会自动调用 <link linkend="object.invoke">__invoke()</link> 方法。
    </para>
    <example>
     <title>使用 <link linkend="object.invoke">__invoke()</link></title>
@@ -366,10 +370,10 @@ $customers = [
     ['id' => 3, 'first_name' => 'Alice', 'last_name' => 'Gustav'],
     ['id' => 2, 'first_name' => 'Bob', 'last_name' => 'Filipe']
 ];
-// sort customers by first name
+// 按名字排序客户
 usort($customers, new Sort('first_name'));
 print_r($customers);
-// sort customers by last name
+// 按姓氏排序客户
 usort($customers, new Sort('last_name'));
 print_r($customers);
 ?>
@@ -432,11 +436,11 @@ Array
     <methodparam><type>array</type><parameter>properties</parameter></methodparam>
    </methodsynopsis>
    <para>
-    当调用 <function>var_export</function> 导出类时，此<link
-    linkend="language.oop5.static">静态</link> 方法会被调用。
+    当调用 <function>var_export</function> 导出类时，会调用此<link
+    linkend="language.oop5.static">静态</link> 方法。
    </para>
    <para>
-    本方法的唯一参数是一个数组，其中包含按 <literal>['property' => value, ...]</literal> 格式排列的类属性。
+    本方法的唯一参数是数组，其中包含按 <literal>['property' => value, ...]</literal> 格式排列的类属性。
    </para>
    <example>
     <title>使用 <link linkend="object.set-state">__set_state()</link>></title>
@@ -490,13 +494,11 @@ object(A)#2 (2) {
    <note>
     <simpara>
      导出对象时，<function>var_export</function> 不会检查对象类是否实现了
-     <link linkend="object.set-state">__set_state()</link> ，
-     所以如果 <link linkend="object.set-state">__set_state()</link> 没有实现，
-     重新导入对象会触发 <classname>Error</classname> 异常。特别是这会影响内部(内置)类。
+     <link linkend="object.set-state">__set_state()</link>，所以如果没有实现 __set_state()，重新导入对象会触发
+     <classname>Error</classname> 异常。特别是这会影响内部(内置)类。
     </simpara>
     <simpara>
-     程序员有责任验证要重新导入的类是否实现了 
-     <link linkend="object.set-state">__set_state()</link> 。
+     程序员有责任验证重新导入的对象其类都实现了 <methodname>__set_state</methodname>。
     </simpara>
    </note>
   </sect2>
@@ -508,8 +510,11 @@ object(A)#2 (2) {
    </methodsynopsis>
    <para>
     当通过 <function>var_dump</function> 转储对象，获取应该要显示的属性的时候，
-    该函数就会被调用。如果对象中没有定义该方法，那么将会展示所有的公有、受保护和私有的属性。
+    就会调用该函数。如果对象中没有定义该方法，那么将会展示所有的公有、受保护和私有的属性。
    </para>
+   <simpara>
+    自 PHP 8.5.0 起，从 <link linkend="object.debuginfo">__debugInfo()</link> 返回 &null; 已弃用。请改为返回空 <type>array</type>。
+   </simpara>
    <example>
     <title>使用 <link linkend="object.debuginfo">__debugInfo()</link></title>
     <programlisting role="php">

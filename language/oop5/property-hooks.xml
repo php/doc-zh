@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: cd2980a57a0845def25ed84276d9662159a91bd5 Maintainer: mowangjuanzi Status: ready -->
+<!-- EN-Revision: 3a0bf5e678f1023de7cd2148f2c5a70ffdff4a59 Maintainer: mowangjuanzi Status: ready -->
 <sect1 xml:id="language.oop5.property-hooks" xmlns="http://docbook.org/ns/docbook">
  <title>属性挂钩</title>
 
  <simpara>
-  属性挂钩在某些其他语言中也被称为"属性访问器"，是一种拦截和覆盖属性读写行为的方式。此功能有两个用途：
+  属性挂钩在某些其它语言中也称为"属性访问器"，是一种拦截和覆盖属性读写行为的方式。此功能有两个用途：
  </simpara>
  <orderedlist>
   <listitem>
@@ -75,10 +75,11 @@ print $example->foo;
    <varname>$foo</varname> 属性以 <literal>{}</literal> 结尾，而不是分号，这表示存在挂钩。同时定义了 <literal>get</literal> 和 <literal>set</literal> 挂钩，但也允许只定义其中一个。两个挂钩都有一个由 <literal>{}</literal> 表示的主体，可以包含任意代码。
   </simpara>
   <simpara>
-   <literal>set</literal> 挂钩还允许使用与方法相同的语法指定传入值的类型和名称。类型必须与属性的类型相同，或者对其<link linkend="language.oop5.variance.contravariance">逆变</link>（更宽泛）。例如，<type>string</type> 类型的属性可以有一个接受 <type class="union"><type>string</type><type>Stringable</type></type> 的 <literal>set</literal> 挂钩，但不能有一个仅接受 <type>array</type> 的挂钩。
+   <literal>set</literal> 挂钩还允许使用与方法相同的语法指定传入值的类型和名称。类型必须与属性的类型相同，或者对其<link linkend="language.oop5.variance.contravariance">逆变</link>（更宽泛）。例如，<type>string</type>
+   类型的属性可以有接受 <type class="union"><type>string</type><type>Stringable</type></type> 的 <literal>set</literal> 挂钩，但不能有仅接受 <type>array</type> 的挂钩。
   </simpara>
   <simpara>
-   至少有一个挂钩引用了 <code>$this->foo</code>，即属性本身。这意味着该属性将是"backed"的。当调用 <code>$example->foo = 'changed'</code> 时，提供的字符串将首先被转换为小写，然后保存到后备值中。当读取属性时，之前保存的值可能会有条件地附加额外的文本。
+   至少有一个挂钩引用了 <code>$this->foo</code>，即属性本身。这意味着该属性将是"backed"的。当调用 <code>$example->foo = 'changed'</code> 时，提供的字符串会先转换为小写，然后保存到后备值中。当读取属性时，之前保存的值可能会有条件地附加额外的文本。
   </simpara>
   <simpara>
    还有许多简写语法变体可用于处理常见情况。
@@ -140,7 +141,7 @@ class Example
    </programlisting>
   </example>
   <simpara>
-   如果 <literal>set</literal> 挂钩只是设置传入值的修改版本，那么也可以将其简化为箭头表达式。表达式求值的结果将被设置到后备值上。
+   如果 <literal>set</literal> 挂钩只是设置传入值的修改版本，那么也可以将其简化为箭头表达式。表达式求值的结果会设置到后备值上。
   </simpara>
   <example>
    <title>属性 set 表达式</title>
@@ -149,6 +150,8 @@ class Example
 <?php
 class Example
 {
+    private bool $modified = false;
+
     public string $foo = 'default value' {
         get => $this->foo . ($this->modified ? ' (modified)' : '');
         set => strtolower($value);
@@ -169,7 +172,7 @@ class Example
   </simpara>
   <note>
    <simpara>
-    挂钩可以在使用<link linkend="language.oop5.decon.constructor.promotion">构造函数属性提升</link>时定义。但是，这样做时，提供给构造函数的值必须与属性关联的类型匹配，无论 <literal>set</literal> 挂钩允许什么。
+    挂钩可以在使用<link linkend="language.oop5.decon.constructor.promotion">构造方法属性提升</link>时定义。但是，这样做时，提供给构造方法的值必须与属性关联的类型匹配，无论 <literal>set</literal> 挂钩允许什么。
    </simpara>
    <simpara>
     考虑以下示例：
@@ -219,10 +222,10 @@ class Example
 ]]>
    </programlisting>
    <simpara>
-    在构造函数之外设置属性时，将允许 <type>string</type> 或 <interfacename>DateTimeInterface</interfacename> 值，但构造函数只接受 <interfacename>DateTimeInterface</interfacename>。这是因为属性定义的类型（<interfacename>DateTimeInterface</interfacename>）被用作构造函数签名中的参数类型，无论 <literal>set</literal> 挂钩允许什么。
+    在构造方法之外设置属性时，将允许 <type>string</type> 或 <interfacename>DateTimeInterface</interfacename> 值，但构造方法只接受 <interfacename>DateTimeInterface</interfacename>。这是因为属性定义的类型（<interfacename>DateTimeInterface</interfacename>）用作构造方法签名中的参数类型，无论 <literal>set</literal> 挂钩允许什么。
    </simpara>
    <simpara>
-    如果需要在构造函数中实现这种行为，则不能使用构造函数属性提升。
+    如果需要在构造方法中实现这种行为，则不能使用构造方法属性提升。
    </simpara>
   </note>
  </sect2>
@@ -241,7 +244,7 @@ class Example
     public string $foo {
         get {
             $temp = __PROPERTY__;
-            return $this->$temp; // Doesn't refer to $this->foo, so it doesn't count.
+            return $this->$temp; // 未引用 $this->foo，因此不计入。
         }
     }
 }
@@ -250,7 +253,7 @@ class Example
    </programlisting>
   </example>
   <simpara>
-   对于虚拟属性，如果省略了某个挂钩，那么该操作就不存在，尝试使用它将产生错误。虚拟属性不占用对象中的内存空间。虚拟属性适用于"派生"属性，例如由其他两个属性组合而成的属性。
+   对于虚拟属性，如果省略了某个挂钩，那么该操作就不存在，尝试使用它将产生错误。虚拟属性不占用对象中的内存空间。虚拟属性适用于"派生"属性，例如由其它两个属性组合而成的属性。
   </simpara>
   <example>
    <title>虚拟属性</title>
@@ -259,7 +262,7 @@ class Example
 <?php
 class Rectangle
 {
-    // A virtual property.
+    // 虚拟属性。
     public int $area {
         get => $this->h * $this->w;
     }
@@ -268,8 +271,8 @@ class Rectangle
 }
 
 $s = new Rectangle(4, 5);
-print $s->area; // prints 20
-$s->area = 30; // Error, as there is no set operation defined.
+print $s->area; // 输出 20
+$s->area = 30; // 报错，因为没有定义 set 操作。
 ?>
 ]]>
    </programlisting>
@@ -281,7 +284,8 @@ $s->area = 30; // Error, as there is no set operation defined.
  <sect2>
   <title>作用域</title>
   <simpara>
-   所有挂钩都在被修改对象的作用域内运行。这意味着它们可以访问对象的所有 public、private 或 protected 方法，以及所有 public、private 或 protected 属性，包括可能有自己属性挂钩的属性。从挂钩中访问另一个属性不会绕过该属性上定义的挂钩。
+   所有挂钩都在修改对象的作用域内运行。这意味着它们可以访问对象的所有 public、private 或 protected 方法，以及所有
+   public、private 或 protected 属性，包括可能有自己属性挂钩的属性。从挂钩中访问另一个属性不会绕过该属性上定义的挂钩。
   </simpara>
   <simpara>
    最值得注意的含义是，非简单的挂钩可以根据需要调用任意复杂的方法。
@@ -326,15 +330,145 @@ class Person {
    写入数组属性的索引也涉及隐式引用。因此，只有在仅定义了 <literal>&amp;get</literal> 挂钩的情况下，才允许写入带有挂钩的 backed 数组属性。在虚拟属性上，写入从 <literal>get</literal> 或 <literal>&amp;get</literal> 返回的数组是合法的，但这是否对对象产生影响取决于挂钩的实现。
   </simpara>
   <simpara>
-   覆盖整个数组属性是可以的，行为与其他任何属性相同。只有操作数组元素时需要特别注意。
+   覆盖整个数组属性是可以的，行为与其它任何属性相同。只有操作数组元素时需要特别注意。
   </simpara>
+ </sect2>
+ <sect2 xml:id="language.oop5.property-hooks.isset-unset">
+  <title><function>isset</function>、<function>empty</function> 和 <function>unset</function></title>
+  <simpara>
+   对具有 <literal>get</literal> 挂钩的属性使用 <function>isset</function> 或 <function>empty</function> 时，会调用该挂钩，并检查其返回的值而不是属性的后备值。<function>isset</function>
+   在该值不为 &null; 时返回 &true;，<function>empty</function> 在该值等于 &false; 时返回 &true;。这是有意设计的：<literal>get</literal>
+   挂钩可以在读取时计算或初始化该值，因此属性挂钩外部的代码无法直接观察后备值。
+  </simpara>
+  <simpara>
+   因此，如果 <literal>get</literal> 挂钩读取了未初始化的后备值，对属性使用 <function>isset</function> 或 <function>empty</function> 会抛出
+   <exceptionname>Error</exceptionname>，就像读取该属性一样。<link linkend="language.operators.comparison.coalesce">null 合并运算符</link>也是如此。
+  </simpara>
+  <example>
+   <title>具有 <literal>get</literal> 挂钩的属性上的 <function>isset</function></title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class Article
+{
+    public ?string $title = null {
+        get => $this->title ?? 'Untitled';
+    }
+
+    public string $author {
+        get => ucfirst($this->author);
+        set => $this->author = $value;
+    }
+}
+
+$article = new Article();
+
+// 后备值为 null，但 get 挂钩返回 'Untitled'。
+var_dump(isset($article->title));
+
+// get 挂钩读取未初始化的后备值。
+try {
+    var_dump(isset($article->author));
+} catch (Error $e) {
+    echo $e->getMessage(), "\n";
+}
+?>
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+bool(true)
+Typed property Article::$author must not be accessed before initialization
+]]>
+   </screen>
+  </example>
+  <simpara>
+   如果 backed 属性没有 <literal>get</literal> 挂钩，<function>isset</function> 和 <function>empty</function> 直接检查后备值，就像对没有挂钩的属性一样。在没有
+   <literal>get</literal> 挂钩的虚拟属性上，这些操作会抛出 <exceptionname>Error</exceptionname>，因为无法读取该属性。
+  </simpara>
+  <simpara>
+   在属性的挂钩内部，<code>$this->propName</code> 指向该属性的后备值，因此 <code>isset($this->propName)</code> 直接检查后备值。<literal>get</literal>
+   挂钩可以利用这一点来处理未初始化的后备值。通常，给属性设置默认值（例如 &null;）会更简单。
+  </simpara>
+  <example>
+   <title>处理未初始化的后备值</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class Article
+{
+    // 初始化后备值可避免该错误。
+    public ?string $subtitle = null {
+        get => $this->subtitle !== null ? ucfirst($this->subtitle) : null;
+    }
+
+    // get 挂钩检查自身的后备值。
+    public string $author {
+        get => isset($this->author) ? ucfirst($this->author) : 'Anonymous';
+        set => $this->author = $value;
+    }
+}
+
+$article = new Article();
+
+var_dump(isset($article->subtitle));
+var_dump(isset($article->author));
+var_dump($article->author);
+?>
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+bool(false)
+bool(true)
+string(9) "Anonymous"
+]]>
+   </screen>
+  </example>
+  <simpara>
+   具有挂钩的属性不能 unset。对此类属性使用 <function>unset</function> 会抛出 <exceptionname>Error</exceptionname>，无论该属性是 backed
+   还是虚拟的，即使 <function>unset</function> 是从类内部或某个挂钩中调用的。
+  </simpara>
+  <example>
+   <title>对具有挂钩的属性使用 <function>unset</function></title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class Rectangle
+{
+    public int $area {
+        get => $this->h * $this->w;
+    }
+
+    public function __construct(public int $h, public int $w) {}
+}
+
+$r = new Rectangle(4, 5);
+
+try {
+    unset($r->area);
+} catch (Error $e) {
+    echo $e->getMessage(), "\n";
+}
+?>
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+Cannot unset hooked property Rectangle::$area
+]]>
+   </screen>
+  </example>
  </sect2>
  <sect2>
   <title>继承</title>
   <sect3>
    <title>Final 挂钩</title>
    <simpara>
-    挂钩也可以声明为 <link linkend="language.oop5.final">final</link>，在这种情况下不能被覆盖。
+    挂钩也可以声明为 <link linkend="language.oop5.final">final</link>，在这种情况下不能覆盖。
    </simpara>
    <example>
     <title>Final 挂钩</title>
@@ -351,10 +485,10 @@ class User
 class Manager extends User
 {
     public string $username {
-        // This is allowed
+        // 这是允许的
         get => strtoupper($this->username);
 
-        // But this is NOT allowed, because set is final in the parent.
+        // 但不允许这样做，因为父类中的 set 是 final 的。
         set => strtoupper($value);
     }
 }
@@ -363,10 +497,10 @@ class Manager extends User
     </programlisting>
    </example>
    <simpara>
-    属性也可以声明为 <link linkend="language.oop5.final">final</link>。final 属性不能被子类以任何方式重新声明，这包括修改挂钩或扩大其访问权限。
+    属性也可以声明为 <link linkend="language.oop5.final">final</link>。子类不能以任何方式重新声明 final 属性，这包括修改挂钩或扩大其访问权限。
    </simpara>
    <simpara>
-    在声明为 final 的属性上将挂钩声明为 final 是多余的，会被静默忽略。这与 final 方法的行为一致。
+    在声明为 final 的属性上将挂钩声明为 final 是多余的，会静默忽略。这与 final 方法的行为一致。
    </simpara>
    <simpara>
     子类可以通过重新声明属性并只定义要覆盖的挂钩来定义或重新定义各个挂钩。子类也可以向之前没有挂钩的属性添加挂钩。这本质上与挂钩是方法时的行为相同。
@@ -398,7 +532,7 @@ class PositivePoint extends Point
     </programlisting>
    </example>
    <simpara>
-    每个挂钩独立于其他挂钩覆盖父类的实现。如果子类添加了挂钩，属性上设置的任何默认值都会被移除，必须重新声明。这与无挂钩属性的继承方式一致。
+    每个挂钩独立于其它挂钩覆盖父类的实现。如果子类添加了挂钩，属性上设置的任何默认值都会移除，必须重新声明。这与无挂钩属性的继承方式一致。
    </simpara>
   </sect3>
   <sect3>
@@ -407,10 +541,10 @@ class PositivePoint extends Point
     子类中的挂钩可以使用 <code>parent::$prop</code> 关键字后跟所需的挂钩来访问父类的属性。例如，<code>parent::$propName::get()</code>。可以理解为"访问父类中定义的 <varname>prop</varname>，然后运行其 get 操作"（或 set 操作，视情况而定）。
    </simpara>
    <simpara>
-    如果不以这种方式访问，父类的挂钩将被忽略。这一行为与所有方法的工作方式一致。这也提供了一种访问父类存储（如果有的话）的方式。如果父属性上没有挂钩，则会使用其默认的 get/set 行为。挂钩不能访问除自身属性上的父挂钩之外的任何其他挂钩。
+    如果不以这种方式访问，将忽略父类的挂钩。这一行为与所有方法的工作方式一致。这也提供了一种访问父类存储（如果有的话）的方式。如果父属性上没有挂钩，则会使用其默认的 get/set 行为。挂钩不能访问除自身属性上的父挂钩之外的任何其它挂钩。
    </simpara>
    <simpara>
-    上面的示例可以重写如下，这将允许 <literal>Point</literal> 类在未来添加自己的 <literal>set</literal> 挂钩而不会产生问题（在前面的示例中，添加到父类的挂钩会在子类中被忽略）。
+    上面的示例可以重写如下，这将允许 <literal>Point</literal> 类在未来添加自己的 <literal>set</literal> 挂钩而不会产生问题（在前面的示例中，子类会忽略添加到父类的挂钩）。
    </simpara>
    <example>
     <title>访问父类挂钩（set）</title>
@@ -470,7 +604,7 @@ class CaseFoldingStrings extends Strings
  <sect2>
   <title>序列化</title>
   <simpara>
-   PHP 有多种不同的方式可以序列化对象，用于公共使用或调试目的。挂钩的行为因使用场景而异。在某些情况下，会使用属性的原始后备值，绕过所有挂钩。在其他情况下，属性将"通过"挂钩进行读取或写入，就像任何其他正常的读写操作一样。
+   PHP 有多种不同的方式可以序列化对象，用于公共使用或调试目的。挂钩的行为因使用场景而异。在某些情况下，会使用属性的原始后备值，绕过所有挂钩。在其它情况下，属性将"通过"挂钩进行读取或写入，就像任何其它正常的读写操作一样。
   </simpara>
   <simplelist>
    <member><function>var_dump</function>：使用原始值</member>

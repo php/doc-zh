@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: c1f37a6c270aadbbb3da56a3973ffd62197adf2b Maintainer: daijie Status: ready -->
+<!-- EN-Revision: 4fc9f9ea7ba36a383613ede343a0820f5cc46aa2 Maintainer: daijie Status: ready -->
 <!-- CREDITS: mowangjuanzi, Luffy -->
  <sect1 xml:id="language.oop5.traits" xmlns="http://docbook.org/ns/docbook">
   <title>Trait</title>
@@ -37,7 +37,7 @@ trait TraitB {
 
 class MyHelloWorld
 {
-    use TraitA, TraitB; // A class can use multiple traits
+    use TraitA, TraitB; // 类可以使用多个 trait
 
     public function sayHelloWorld() {
         $this->sayHello();
@@ -53,7 +53,7 @@ $myHelloWorld->sayHelloWorld();
 ?>
 ]]>
     </programlisting>
-    &example.outputs;
+   &example.outputs;
     <screen>
 <![CDATA[
 Hello World!
@@ -64,14 +64,21 @@ Hello World!
   <sect2 xml:id="language.oop5.traits.precedence">
    <title>优先级</title>
    <para>
-    从基类继承的成员会被 trait 插入的成员所覆盖。优先顺序是来自当前类的成员覆盖了
-    trait 的方法，而 trait 则覆盖了被继承的方法。
+    trait 插入的成员会覆盖从基类继承的成员。优先顺序是当前类的成员覆盖了
+    trait 的方法，而 trait 方法则覆盖继承的方法。
    </para>
+   <note>
+    <simpara>
+     PHP 8.5.0 起，trait 在类的父类之前绑定到类；此前是在父类之后绑定。这更贴近 trait 的复制粘贴语义。特别是，当 trait
+     和父类都声明同名属性或常量时，trait 的定义现在优先于继承的定义，而更早的版本会抛出关于不兼容组合的致命错误。方法解析不受影响。详情参见<link
+     linkend="migration85.incompatible.core.trait-binding">迁移指南</link>。
+    </simpara>
+   </note>
    <example xml:id="language.oop5.traits.precedence.examples.ex1">
     <title>优先顺序示例</title>
     <para>
-     从基类继承的成员被插入的 SayWorld Trait 中的 MyHelloWorld
-     方法所覆盖。其行为 MyHelloWorld 类中定义的方法一致。优先顺序是当前类中的方法会覆盖
+     SayWorld Trait 中插入的 MyHelloWorld
+     方法覆盖从基类继承的成员。其行为 MyHelloWorld 类中定义的方法一致。优先顺序是当前类中的方法会覆盖
      trait 方法，而 trait 方法又覆盖了基类中的方法。
     </para>
     <programlisting role="php">
@@ -107,7 +114,7 @@ Hello World!
     </screen>
    </example>
    <example xml:id="language.oop5.traits.precedence.examples.ex2">
-    <title>另一个优先级顺序的例子</title>
+    <title>另一个优先级顺序的示例</title>
     <programlisting role="php">
 <![CDATA[
 <?php
@@ -141,7 +148,7 @@ Hello Universe!
   <sect2 xml:id="language.oop5.traits.multiple">
    <title>多个 trait</title>
    <para>
-    通过逗号分隔，在 <literal>use</literal> 声明列出多个 trait，可以都插入到一个类中。
+    通过逗号分隔，在 <literal>use</literal> 声明列出多个 trait，可以都插入类中。
    </para>
    <example xml:id="language.oop5.traits.multiple.ex1">
     <title>多个 trait 的用法</title>
@@ -186,7 +193,7 @@ Hello World!
   <sect2 xml:id="language.oop5.traits.conflict">
    <title>冲突的解决</title>
    <para>
-    如果两个 trait 都插入了一个同名的方法，如果没有明确解决冲突将会产生一个致命错误。
+    如果两个 trait 都插入了同名的方法，如果没有明确解决冲突将会产生致命错误。
    </para>
    <para>
     为了解决多个 trait 在同一个类中的命名冲突，需要使用 <literal>insteadof</literal>
@@ -194,15 +201,14 @@ Hello World!
    </para>
    <para>
     以上方式仅允许排除掉其它方法，<literal>as</literal> 操作符可以
-    为某个方法引入别名。
-    注意，<literal>as</literal> 操作符不会对方法进行重命名，也不会影响其方法。
+    为某个方法引入别名。注意，<literal>as</literal> 操作符不会对方法进行重命名，也不会影响其方法。
    </para>
    <example xml:id="language.oop5.traits.conflict.ex1">
     <title>冲突的解决</title>
-    <para>
-      在本例中 Talker 使用了 trait A 和 B。由于 A 和 B
-      有冲突的方法，其定义了使用 trait B 中的 smallTalk 以及 trait A 中的 bigTalk。
-    </para>
+    <simpara>
+     在本示例中 Talker 使用了 trait A 和 B。由于 A 和 B
+     有冲突的方法，其指定使用 trait B 中的 smallTalk 以及 trait A 中的 bigTalk。
+    </simpara>
     <para>
      Aliased_Talker 使用了 <literal>as</literal> 操作符来定义了 <literal>talk</literal>
      来作为 B 的 bigTalk 的别名。
@@ -269,7 +275,7 @@ class MyClass1 {
     use HelloWorld { sayHello as protected; }
 }
 
-// 给方法一个改变了访问控制的别名
+// 给方法设置改变了访问控制的别名
 // 原版 sayHello 的访问控制则没有发生变化
 class MyClass2 {
     use HelloWorld { sayHello as private myPrivateHello; }
@@ -529,8 +535,8 @@ $example->x;
     </programlisting>
    </example>
    <para>
-    Trait 定义了一个属性后，类就不能定义同样名称的属性，否则会产生 fatal error。
-    有种情况例外：属性是兼容的（同样的访问可见度、类型、readonly 修饰符和初始默认值）。
+    Trait 定义了属性后，类就不能定义同样名称的属性，否则会产生 fatal
+    error。有种情况例外：属性是兼容的（同样的访问可见度、类型、readonly 修饰符和初始默认值）。
    </para>
    <example xml:id="language.oop5.traits.properties.conflicts">
     <title>解决冲突</title>
@@ -581,7 +587,7 @@ echo $example::FLAG_MUTABLE;
 ?>
 ]]>
    </programlisting>
-    &example.outputs;
+   &example.outputs;
     <screen>
 <![CDATA[
 1
@@ -648,7 +654,7 @@ class FinalExampleB extends FinalExampleA
 ?>
 ]]>
    </programlisting>
-    &example.outputs.similar;
+   &example.outputs.similar;
     <screen>
 <![CDATA[
 Fatal error: Cannot override final method FinalExampleA::method() in ...

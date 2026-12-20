@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: d6f54016d62904cfd8200604aadd5e3f0d9bad97 Maintainer: Haohappy Status: ready -->
+<!-- EN-Revision: 90470646a4805e453508483d7d7236a32818f746 Maintainer: Haohappy Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
  <sect1 xml:id="language.oop5.overloading" xmlns="http://docbook.org/ns/docbook">
   <title>重载</title>
 
   <para>
-   PHP所提供的<quote>重载</quote>（overloading）是指动态地<quote>创建</quote>类属性和方法。我们是通过魔术方法（magic methods）来实现的。
+   PHP 所提供的重载（overloading）是指动态地<quote>创建</quote>类属性和方法。我们是通过魔术方法（magic methods）来实现的。
   </para>
 
   <para>
    当调用当前环境下未定义或不<link
-   linkend="language.oop5.visibility">可见</link>的类属性或方法时，重载方法会被调用。本节后面将使用<quote>不可访问属性（inaccessible
-   properties）</quote>和<quote>不可访问方法（inaccessible
-   methods）</quote>来称呼这些未定义或不可见的类属性或方法。
+   linkend="language.oop5.visibility">可见</link>的类属性或方法时，会调用重载方法。本节后面将使用<quote>不可访问属性（inaccessible
+    properties）</quote>和<quote>不可访问方法（inaccessible
+    methods）</quote>来称呼这些未定义或不可见的类属性或方法。
   </para>
 
   <para>
-   所有的重载方法都必须被声明为 <literal>public</literal>。
+   所有的重载方法都必须声明为 <literal>public</literal>。
   </para>
 
   <note>
@@ -28,7 +28,7 @@
 
   <note>
    <para>
-     PHP中的<quote>重载</quote>与其它绝大多数面向对象语言不同。传统的<quote>重载</quote>是用于提供多个同名的类方法，但各方法的参数类型和个数不同。
+    PHP 中的重载与其它绝大多数面向对象语言不同。传统的<quote>重载</quote>是用于提供多个同名的类方法，但各方法的参数类型和个数不同。
    </para>
   </note>
 
@@ -54,22 +54,21 @@
    </methodsynopsis>
 
    <para>
-    在给不可访问（protected 或 private）或不存在的属性赋值时，<link linkend="object.set">__set()</link> 会被调用。
+    在给不可访问（protected 或 private）或不存在的属性赋值时，会调用 <link linkend="object.set">__set()</link>。
    </para>
 
    <para>
-    读取不可访问（protected 或 private）或不存在的属性的值时，<link linkend="object.get">__get()</link> 会被调用。
+    读取不可访问（protected 或 private）或不存在的属性的值时，会调用 <link linkend="object.get">__get()</link>。
    </para>
 
    <para> 
     当对不可访问（protected 或 private）或不存在的属性调用 <function>isset</function> 或
-    <function>empty</function> 时，<link linkend="object.isset">__isset()</link> 
-   会被调用。
+    <function>empty</function> 时，会调用 <link linkend="object.isset">__isset()</link>。
    </para>
 
    <para>
     当对不可访问（protected 或 private）或不存在的属性调用 <function>unset</function>
-    时，<link linkend="object.unset">__unset()</link> 会被调用。
+    时，会调用 <link linkend="object.unset">__unset()</link>。
    </para>
 
    <para>  
@@ -78,41 +77,40 @@
    </para>
 
    <para>
-    属性重载只能在对象中进行。在静态方法中，这些魔术方法将不会被调用。所以这些方法都不能被
-    声明为 <link linkend="language.oop5.static">static</link>。将这些魔术方法定义为 <literal>static</literal> 会产生一个警告。
+    属性重载只能在对象中进行。在静态方法中，不会调用这些魔术方法。所以这些方法都不能
+    声明为 <link linkend="language.oop5.static">static</link>。将这些魔术方法定义为 <literal>static</literal> 会产生警告。
    </para>
 
    <note>
     <para>
      因为 PHP 处理赋值运算的方式，<link linkend="object.set">__set()</link>
-     的返回值将被忽略。类似的, 在下面这样的链式赋值中，<link linkend="object.get">__get()</link>
-     不会被调用：<literal><![CDATA[ $a = $obj->b = 8; ]]></literal>
+     忽略其返回值。类似的，在下面这样的链式赋值中，不会调用
+     <link linkend="object.get">__get()</link>：<literal><![CDATA[ $a = $obj->b = 8; ]]></literal>
     </para>
    </note>
 
-    <note>
-    <para>
-     PHP 不会在重载方法中再次调用本身。这意味着如果没有定义 <literal>foo</literal> 属性，在
-     <link linkend="object.get">__get()</link> 中执行 <code>return $this->foo</code>
-     将会返回 <literal>null</literal> 并引发 <constant>E_WARNING</constant>，而不是再次调用
-     <link linkend="object.get">__get()</link>。然而，重载方法可能会隐式调用其它重载方法（比如调用
-     <link linkend="object.set">__set()</link> 触发 <link linkend="object.get">__get()</link>）。
-    </para>
+   <note>
+    <simpara>
+     当某个重载方法处理属性访问时，PHP 会抑制对该方法针对同一对象上同一属性的隐式递归调用。当重复访问发生在由该重载方法调用的函数中时，同样如此。例如，在处理
+     <literal>foo</literal> 的读取时，在 <link linkend="object.get">__get()</link> 中写入 <code>return $this->foo</code>
+     会在属性未定义时返回 &null; 并引发 <constant>E_WARNING</constant>。仍可隐式调用其它重载方法，例如 <link linkend="object.set">__set()</link>
+     触发 <link linkend="object.get">__get()</link>。
+    </simpara>
    </note>
 
-  <example>
-    <title>使用 <link linkend="object.get">__get()</link>，<link
-    linkend="object.set">__set()</link>，<link linkend="object.isset">__isset()</link>
-    和 <link linkend="object.unset">__unset()</link> 进行属性重载</title>
+   <example>
+    <title>使用 <link linkend="object.get">__get()</link>、<link
+    linkend="object.set">__set()</link>、<link linkend="object.isset">__isset()</link>
+     和 <link linkend="object.unset">__unset()</link> 进行属性重载</title>
     <programlisting role="php">
 <![CDATA[
 <?php
 class PropertyTest {
-     /**  被重载的数据保存在此  */
+     /**  重载的数据保存在此  */
     private $data = array();
 
  
-     /**  重载不能被用在已经定义的属性  */
+     /**  重载不能用于已经定义的属性  */
     public $declared = 1;
 
      /**  只有从类外部访问这个属性时，重载才会发生 */
@@ -201,12 +199,18 @@ Privates are visible inside the class, so __get() not used...
 Privates not visible outside of class, so __get() is used...
 Getting 'hidden'
 
-
-Notice:  Undefined property via __get(): hidden in <file> on line 70 in <file> on line 29
+Notice: Undefined property via __get(): hidden in script on line 71 in script on line 27
 ]]>
     </screen>
 
    </example>
+
+   <simpara>
+    在示例的最后一行中，<varname>$hidden</varname> 无法从类外部访问，因此以名称 <literal>hidden</literal>
+    调用 <link linkend="object.get">__get()</link>。这条通知由 <link linkend="object.get">__get()</link>
+    内部的 <function>trigger_error</function> 引发，因为 <literal>hidden</literal> 不是
+    <varname>$data</varname> 的 key，而不是因为该属性不存在。
+   </simpara>
   </sect2>
 
   <sect2 xml:id="language.oop5.overloading.methods">
@@ -224,21 +228,21 @@ Notice:  Undefined property via __get(): hidden in <file> on line 70 in <file> o
    </methodsynopsis>
 
    <para>
-    在对象中调用一个不可访问方法时，<link linkend="object.call">__call()</link> 会被调用。
+    在对象中调用不可访问方法时，会调用 <link linkend="object.call">__call()</link>。
    </para>
 
    <para>
-    在静态上下文中调用一个不可访问方法时，<link linkend="object.callstatic">__callStatic()</link> 会被调用。
+    在静态上下文中调用不可访问方法时，会调用 <link linkend="object.callstatic">__callStatic()</link>。
    </para>
 
    <para> 
     <varname>$name</varname> 参数是要调用的方法名称。<varname>$arguments</varname>
-    参数是一个枚举数组，包含着要传递给方法 <varname>$name</varname> 的参数。
+    参数是枚举数组，包含着要传递给方法 <varname>$name</varname> 的参数。
    </para>
 
    <example>
     <title>使用 <link linkend="object.call">__call()</link>
-    和 <link linkend="object.callstatic">__callStatic()</link> 对方法重载</title>
+     和 <link linkend="object.callstatic">__callStatic()</link> 对方法重载</title>
     <programlisting role="php">
   <![CDATA[
 <?php

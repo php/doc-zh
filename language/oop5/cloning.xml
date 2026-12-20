@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 28529d3539b850e870e3aa97570f4db0e53daa03 Maintainer: Haohappy Status: ready -->
-<!-- CREDITS: Luffy -->
+<!-- EN-Revision: 09c650422aec6f59dca08d1c65eaa633d391a525 Maintainer: Haohappy Status: ready -->
+<!-- CREDITS: Luffy, mowangjuanzi -->
  <sect1 xml:id="language.oop5.cloning" xmlns="http://docbook.org/ns/docbook">
   <title>对象复制</title>
   
-  <para> 
-   在多数情况下，我们并不需要完全复制一个对象来获得其中属性。但有一个情况下确实需要：如果你有一个
-   GTK 窗口对象，该对象持有窗口相关的资源。你可能会想复制一个新的窗口，保持所有属性与原来的窗口相同，但必须是一个新的对象（因为如果不是新的对象，那么一个窗口中的改变就会影响到另一个窗口）。还有一种情况：如果对象
+  <simpara> 
+   在多数情况下，我们并不需要完全复制对象来获得其中属性。但有一种情况确实需要：如果你有一个
+   GTK 窗口对象，该对象持有窗口相关的资源。你可能会想复制新的窗口，保持所有属性与原来的窗口相同，但必须是新的对象（因为如果不是新的对象，那么窗口中的改变就会影响到另一个窗口）。还有一种情况：如果对象
    A 中保存着对象 B 的引用，当你复制对象 A 时，你想其中使用的对象不再是对象 B 而是 B
-   的一个副本，那么你必须得到对象 A 的一个副本。
-  </para>
+   的副本，那么你必须得到对象 A 的副本。
+  </simpara>
 
   <para>
    对象复制可以通过 <literal>clone</literal> 关键字来完成（如果可能，这将调用对象的
@@ -26,23 +26,23 @@ $copy_of_object = clone $object;
   </informalexample>
 
   <para>
-   当对象被复制后，PHP 会对对象的所有属性执行一个浅复制（shallow copy）。所有的引用属性
-   仍然会是一个指向原来的变量的引用。
+   复制对象后，PHP 会对对象的所有属性执行浅复制（shallow copy）。所有的引用属性
+   仍然会是指向原来的变量的引用。
   </para>
   <methodsynopsis xml:id="object.clone">
    <type>void</type><methodname>__clone</methodname>
    <void/>
   </methodsynopsis>
    
-  <para>
+  <simpara>
    当复制完成时，如果定义了 <link linkend="object.clone">__clone()</link>
    方法，则新创建的对象（复制生成的对象）中的 <link linkend="object.clone">__clone()</link>
-   方法会被调用，可用于修改属性的值（如果有必要的话）。
-  </para>
+   会调用该方法，可用于修改属性的值（如果有必要的话）。
+  </simpara>
    
 
   <example>
-   <title>复制一个对象</title>
+   <title>复制对象</title>
    <programlisting role="php">
 <![CDATA[
 <?php
@@ -146,6 +146,52 @@ echo (clone $dateTime)->format('Y');
 ]]>
    </screen>
   </example>
+
+  <sect2 xml:id="language.oop5.cloning.with-properties">
+   <title>带属性覆盖的克隆</title>
+
+   <simpara>
+    PHP 8.5.0 起，<literal>clone</literal> 也可以作为函数使用，其第二个参数 <parameter>withProperties</parameter>
+    接受数组，将属性名映射到副本所获得的值。只会覆盖列出的属性，其余每个属性都保留复制时的值。
+   </simpara>
+
+   <simpara>
+    覆盖在 <link linkend="object.clone">__clone()</link> 运行之后应用，并且遵循所有属性的可见性。即使<link
+    linkend="language.oop5.properties.readonly-properties">只读属性</link>在原始对象上已经设置，也可以在副本上更新，这使该函数适合用于返回修改后副本的方法。
+   </simpara>
+
+   <example>
+    <title>带属性覆盖的克隆对象</title>
+    <programlisting role="php">
+<![CDATA[
+<?php
+class Point {
+    public function __construct(
+        public readonly int $x,
+        public readonly int $y,
+    ) {}
+
+    public function withX(int $x): static
+    {
+        return clone($this, ['x' => $x]);
+    }
+}
+
+$p = new Point(1, 2);
+$q = $p->withX(10);
+
+echo $q->x, ' ', $q->y;
+?>
+]]>
+    </programlisting>
+    &example.outputs;
+    <screen>
+<![CDATA[
+10 2
+]]>
+    </screen>
+   </example>
+  </sect2>
 
  </sect1>
  

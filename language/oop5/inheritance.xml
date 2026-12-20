@@ -1,40 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: f94d903985119d3ac00f4528551df947f57b667f Maintainer: Haohappy Status: ready -->
+<!-- EN-Revision: 1f35b364949a4b792e460cd7870ccc03f01128de Maintainer: Haohappy Status: ready -->
 <!-- CREDITS: Luffy, mowangjuanzi -->
-<sect1 xml:id="language.oop5.inheritance" xmlns="http://docbook.org/ns/docbook">
- <title>对象继承</title>
- <para>
-  继承已为大家所熟知的一个程序设计特性，PHP 的对象模型也使用了继承。继承将会影响到类与类，对象与对象之间的关系。
- </para>
- <para>
-  比如，当扩展一个类，子类就会继承父类所有 public 和 protected 的方法，属性和常量。除非子类覆盖了父类的方法，被继承的方法都会保留其原有功能。
- </para>
- <para>
-  继承有助于功能的设计和抽象，在实现类似的对象、增加新功能时，无须重复编写这些公用的功能。
- </para>
+ <sect1 xml:id="language.oop5.inheritance" xmlns="http://docbook.org/ns/docbook">
+  <title>对象继承</title>
   <para>
-   子类无法访问父类的私有方法。因此，子类无需考虑正常的继承规则而重新实现私有方法。
-   然而，在 PHP 8.0.0 之前， <literal>final</literal> 和 <literal>static</literal>
-   的限制会应用于 private 方法。
-   从 PHP 8.0.0 开始，仅 <literal>private final</literal> 的构造器是唯一受限的 private 方法；
-   想要“禁用”构造器，我们通常用静态工厂方法作为代替。
+   继承是大家熟知的程序设计特性，PHP 的对象模型也使用了继承。继承将会影响到类与类，对象与对象之间的关系。
   </para>
- <para>
-  方法，属性和常量的 <link linkend="language.oop5.visibility">可见性</link>
-  可以放宽，例如 <literal>protected</literal> 方法可以标记为 <literal>public</literal>，
-  但不能增加限制，例如标记 <literal>public</literal> 属性为 <literal>private</literal>。有个例外是构造方法，可以限制其可见性，例如
-  <literal>public</literal> 构造方法可以在子类中标记为 <literal>private</literal>。
- </para>
+  <para>
+   比如，当扩展类，子类就会继承父类所有 public 和 protected 的方法，属性和常量。除非子类覆盖了父类的方法，继承的方法都会保留其原有功能。
+  </para>
+  <para>
+   继承有助于功能的设计和抽象，在实现类似的对象、增加新功能时，无须重复编写这些公用的功能。
+  </para>
+  <simpara>
+   子类无法访问父类的私有方法。因此，子类无需考虑正常的继承规则而重新实现私有方法。当父类中定义的方法在 <literal>$this</literal>
+   上调用该类的某个私有方法时，即使子类声明了同名方法，调用的也是父类的实现。要允许子类覆盖该方法，父类可以将其声明为
+   <literal>protected</literal> 或 <literal>public</literal>。然而，在 PHP 8.0.0 之前， <literal>final</literal>
+   和 <literal>static</literal> 的限制会应用于 private 方法。从 PHP 8.0.0 开始，仅 <literal>private final</literal>
+   的构造器是唯一受限的 private 方法；想要“禁用”构造器，通常用静态工厂方法作为代替。
+  </simpara>
+  <example>
+   <title>从继承的方法中调用私有方法和受保护方法</title>
+   <programlisting role="php">
+<![CDATA[
+<?php
+class BaseHandler
+{
+    public function run(): void
+    {
+        $this->prepare();
+        $this->handle();
+    }
 
- <note>
-  <para>
-   除非使用了自动加载，否则一个类必须在使用之前被定义。如果一个类扩展了另一个，则父类必须在子类之前被声明。此规则适用于类继承其它类与接口。
-  </para>
- </note>
- <note>
-  <para>
-   不允许使用<link linkend="language.oop5.properties.readonly-properties">只读属性</link>覆盖可读写属性，反之亦然。
+    private function prepare(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+
+    protected function handle(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+}
+
+class CustomHandler extends BaseHandler
+{
+    private function prepare(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+
+    protected function handle(): void
+    {
+        echo __METHOD__, PHP_EOL;
+    }
+}
+
+(new CustomHandler())->run();
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+BaseHandler::prepare
+CustomHandler::handle
+]]>
+   </screen>
+  </example>
+ <simpara>
+  方法，属性和常量的<link linkend="language.oop5.visibility">可见性</link>可以放宽，例如 <literal>protected</literal>
+  方法可以标记为 <literal>public</literal>，但不能增加限制，例如标记 <literal>public</literal> 属性为
+  <literal>private</literal>。有个例外是构造方法，可以限制其可见性，例如 <literal>public</literal>
+  构造方法可以在子类中标记为 <literal>private</literal>。
+ </simpara>
+
+  <note>
+   <para>
+    除非使用了自动加载，否则类必须在使用之前定义。如果类扩展了另一个，则父类必须在子类之前声明。此规则适用于类继承其它类与接口。
+   </para>
+  </note>
+  <note>
+   <para>
+    不允许使用<link linkend="language.oop5.properties.readonly-properties">只读属性</link>覆盖可读写属性，反之亦然。
     <informalexample>
      <programlisting role="php">
 <![CDATA[
@@ -44,7 +92,7 @@ class A {
     public int $prop;
 }
 class B extends A {
-    // Illegal: read-write -> readonly
+    // 非法：read-write -> readonly
     public readonly int $prop;
 }
 ?>
@@ -84,33 +132,33 @@ class Bar extends Foo
 $foo = new Foo();
 $bar = new Bar();
 $foo->printItem('baz'); // 输出: 'Foo: baz'
-$foo->printPHP();       // 输出: 'PHP is great' 
+$foo->printPHP();       // 输出: 'PHP is great.'
 $bar->printItem('baz'); // 输出: 'Bar: baz'
-$bar->printPHP();       // 输出: 'PHP is great'
+$bar->printPHP();       // 输出: 'PHP is great.'
 
 ?>
 ]]>
   </programlisting>
  </example>
 
- <sect2 xml:id="language.oop5.inheritance.internal-classes">
-  <title>返回类型与内部类兼容</title>
+  <sect2 xml:id="language.oop5.inheritance.internal-classes">
+   <title>返回类型与内部类兼容</title>
 
-  <para>
-   PHP 8.1 之前，大多数内部类或方法没有声明其返回类型，并且在继承它们时允许返回任何类型。
-  </para>
+   <para>
+    PHP 8.1 之前，大多数内部类或方法没有声明其返回类型，并且在继承它们时允许返回任何类型。
+   </para>
 
-  <para>
-   自 PHP 8.1.0 起，大多数内部方法开始“暂时”声明其返回类型，在这种情况下，方法的返回类型应该与继承的父级方法兼容；否则，将发出弃用通知。注意，没有指定返回声明也会视为签名不匹配，从而导致弃用通知。
-  </para>
+   <para>
+    自 PHP 8.1.0 起，大多数内部方法开始“暂时”声明其返回类型，在这种情况下，方法的返回类型应该与继承的父级方法兼容；否则，将发出弃用通知。注意，没有指定返回声明也会视为签名不匹配，从而导致弃用通知。
+   </para>
 
-  <para>
-   如果由于 PHP 跨版本兼容性问题而无法为重写方法声明返回类型，则可以添加 <classname>ReturnTypeWillChange</classname> 注解来消除弃用通知。
-  </para>
+   <para>
+    如果由于 PHP 跨版本兼容性问题而无法为重写方法声明返回类型，则可以添加 <classname>ReturnTypeWillChange</classname> 注解来消除弃用通知。
+   </para>
 
-  <example>
-   <title>重写方法未声明任何返回类型</title>
-   <programlisting role="php">
+   <example>
+    <title>重写方法未声明任何返回类型</title>
+    <programlisting role="php">
     <![CDATA[
 <?php
 class MyDateTime extends DateTime
@@ -121,12 +169,12 @@ class MyDateTime extends DateTime
 // "Deprecated: Return type of MyDateTime::modify(string $modifier) should either be compatible with DateTime::modify(string $modifier): DateTime|false, or the #[\ReturnTypeWillChange] attribute should be used to temporarily suppress the notice" as of PHP 8.1.0
 ?>
 ]]>
-   </programlisting>
-  </example>
+    </programlisting>
+   </example>
 
-  <example>
-   <title>重写方法声明了错误的返回类型</title>
-   <programlisting role="php">
+   <example>
+    <title>重写方法声明了错误的返回类型</title>
+    <programlisting role="php">
     <![CDATA[
 <?php
 class MyDateTime extends DateTime
@@ -137,12 +185,12 @@ class MyDateTime extends DateTime
 // "Deprecated: Return type of MyDateTime::modify(string $modifier): ?DateTime should either be compatible with DateTime::modify(string $modifier): DateTime|false, or the #[\ReturnTypeWillChange] attribute should be used to temporarily suppress the notice" as of PHP 8.1.0
 ?>
 ]]>
-   </programlisting>
-  </example>
+    </programlisting>
+   </example>
 
-  <example>
-   <title>重写方法声明了错误的返回类型但没有弃用通知</title>
-   <programlisting role="php">
+   <example>
+    <title>重写方法声明了错误的返回类型但没有弃用通知</title>
+    <programlisting role="php">
     <![CDATA[
 <?php
 class MyDateTime extends DateTime
@@ -154,15 +202,15 @@ class MyDateTime extends DateTime
     public function modify(string $modifier) { return false; }
 }
 
-// No notice is triggered
+// 不会触发通知
 ?>
 ]]>
-   </programlisting>
-  </example>
+    </programlisting>
+   </example>
 
- </sect2>
+  </sect2>
 
-</sect1>
+ </sect1>
  
 <!-- Keep this comment at the end of the file
 Local variables:

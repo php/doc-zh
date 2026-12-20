@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 009f215fc983eeded6161676bcffdd8cf3b6b080 Maintainer: Haohappy Status: ready -->
+<!-- EN-Revision: d5ae9ef04a425e5bf5fc46af6c7790e21b77033d Maintainer: Haohappy Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
  <sect1 xml:id="language.oop5.late-static-bindings" xmlns="http://docbook.org/ns/docbook">
   <title>后期静态绑定</title>
-  <para>
-   PHP 增加了一个叫做后期静态绑定的功能，用于在继承范围内引用静态调用的类。
-  </para>
+  <simpara>
+   PHP 增加了叫做后期静态绑定的功能，用于在继承范围内引用静态调用的类。
+  </simpara>
 
   <para>
    准确说，后期静态绑定工作原理是存储了在上一个“非转发调用”（non-forwarding
@@ -15,20 +15,20 @@
    运算符左侧部分）；当进行非静态方法调用时，即为该对象所属的类。所谓的“转发调用”（forwarding
    call）指的是通过以下几种方式进行的静态调用：<literal>self::</literal>，<literal>parent::</literal>，<literal>static::</literal>
    以及 <function>forward_static_call</function>。可用 <function>get_called_class</function>
-   函数来得到被调用的方法所在的类名，<literal>static::</literal> 则指出了其范围。
+   函数来得到所调用方法所在的类名，<literal>static::</literal> 则指出了其范围。
   </para>
 
   <para>
-   该功能从语言内部角度考虑被命名为“后期静态绑定”。“后期绑定”的意思是说，<literal>static::</literal>
-   不再被解析为定义当前方法所在的类，而是在实际运行时计算的。也可以称之为“静态绑定”，因为它可以用于（但不限于）静态方法的调用。
+   该功能从语言内部角度考虑命名为“后期静态绑定”。“后期绑定”的意思是说，<literal>static::</literal>
+   不再解析为定义当前方法所在的类，而是在实际运行时计算的。也可以称之为“静态绑定”，因为它可以用于（但不限于）静态方法的调用。
   </para>
 
   <sect2 xml:id="language.oop5.late-static-bindings.self">
    <title><literal>self::</literal> 的限制</title>
-   <para>
-    使用 <literal>self::</literal> 或者
-    <literal>__CLASS__</literal> 对当前类的静态引用，取决于定义当前方法所在的类：
-   </para>
+   <simpara>
+    <literal>self::</literal> 从书写调用的类开始查找方法，并转发所调用的类，<function>get_called_class</function>
+    会在所选方法内部报告该类。在以下示例中，<literal>self::who()</literal> 选择 <literal>A::who()</literal>，而所调用的类仍然是 <literal>B</literal>。
+   </simpara>
    <example>
     <title><literal>self::</literal> 用法</title>
     <programlisting role="php">
@@ -39,7 +39,8 @@ class A
 {
     public static function who()
     {
-        echo __CLASS__;
+        echo __CLASS__, "\n";
+        echo get_called_class(), "\n";
     }
 
     public static function test()
@@ -52,7 +53,8 @@ class B extends A
 {
     public static function who()
     {
-        echo __CLASS__;
+        echo __CLASS__, "\n";
+        echo get_called_class(), "\n";
     }
 }
 
@@ -65,6 +67,7 @@ B::test();
     <screen>
 <![CDATA[
 A
+B
 ]]>
     </screen>
    </example>
@@ -75,9 +78,9 @@ A
    <title>后期静态绑定的用法</title>
 
    <para>
-    后期静态绑定本想通过引入一个新的关键字表示运行时最初调用的类来绕过限制。简单地说，这个关键字能在上述例子中调用
-    <literal>test()</literal> 时引用的类是 <literal>B</literal> 而不是
-    <literal>A</literal>。最终决定不引入新的关键字，而是使用已经预留的 <literal>static</literal> 关键字。
+    后期静态绑定本想通过引入新的关键字表示运行时最初调用的类来绕过限制。简单地说，就是能引用上一个示例中
+    <literal>test()</literal> 里的 <literal>B</literal>
+    的关键字。最终决定不引入新的关键字，而是使用已经预留的 <literal>static</literal> 关键字。
    </para>
 
    <example>
@@ -141,21 +144,24 @@ class A
 
     public function test()
     {
+        // 总是调用 A::foo()，因为 A 自身的私有方法优先
         $this->foo();
+
+        // 根据对象的类解析，该类可以声明自己的 foo()
         static::foo();
     }
 }
 
 class B extends A
 {
-    /* foo() 将被复制到 B，因此其作用域仍为 A，调用也会成功 */
+    // 此处未声明 foo()，因此 static::foo() 解析为 A::foo()
 }
 
 class C extends A
 {
+    // 无法从 A 访问此方法，因此 A::test() 中的 static::foo() 会失败
     private function foo()
     {
-        /* 已替换原始方法，新方法的作用域为 C*/
     }
 }
 
@@ -184,7 +190,7 @@ Call to private method C::foo() from scope A
    </example>
    <note>
     <para>
-     后期静态绑定的解析会一直到取得一个完全解析了的静态调用为止。另一方面，如果静态调用使用
+     后期静态绑定的解析会一直到取得完全解析了的静态调用为止。另一方面，如果静态调用使用
      <literal>parent::</literal> 或者 <literal>self::</literal> 将转发调用信息。
     </para>
     <example>
