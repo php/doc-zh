@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: 603435cd84951fc720eded819c62ef2466d21b5c Maintainer: yuanyuqiang Status: ready -->
+<!-- EN-Revision: 31b6b495da3ca1ef0b04bb6b2164a6e7ec719064 Maintainer: yuanyuqiang Status: ready -->
 <!-- CREDITS: mowangjuanzi, Luffy -->
 <reference xml:id="class.dateinterval" role="class" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xi="http://www.w3.org/2001/XInclude">
 
@@ -16,8 +16,8 @@
     表示时间间隔。
    </para>
    <para>
-    时间间隔表示固定量的时间（多少年，月，天，小时等），也可以表示一个字符串格式的相对时间，当表示相对时间的时候，字符串格式是
-    <classname>DateTimeImmutable</classname> 和 <classname>DateTime</classname> 类的构造函数所支持的格式。
+    时间间隔表示固定量的时间（多少年，月，天，小时等），也可以表示字符串格式的相对时间，当表示相对时间的时候，字符串格式是
+    <classname>DateTimeImmutable</classname> 和 <classname>DateTime</classname> 类的构造方法所支持的格式。
    </para>
    <para>
     更具体的说，<classname>DateInterval</classname>
@@ -27,10 +27,19 @@
     创建 <classname>DateInterval</classname> 对象的常用方法是通过
     <methodname>DateTimeInterface::diff</methodname> 计算两个日期/时间对象之间的差异。
    </para>
+   <simpara>
+    当把时间间隔加到日期/时间对象上或从中减去时，时间间隔中时间部分（即时、分、秒和微秒）的应用方式取决于该时间间隔的创建方式。对于用
+    <methodname>DateInterval::__construct</methodname> 创建的时间间隔，时间部分表示经过的时间；而对于用
+    <methodname>DateInterval::createFromDateString</methodname> 创建的时间间隔，或由 <methodname>DateTimeInterface::diff</methodname>
+    返回的时间间隔，时间部分会递增或递减各个组成部分的值。日期部分（即年、月和日）始终递增或递减各个组成部分的值。因此，仅当时区转换落在时间间隔的时间部分内时，两者才会给出不同的结果；参见<link linkend="datetime.examples-arithmetic">日期/时间算法</link>。
+   </simpara>
    <para>
     由于没有明确定义的方法来比较日期间隔，因此 <classname>DateInterval</classname>
     实例是<link linkend="language.operators.comparison.incomparable">无法比较</link>的。
    </para>
+   <simpara>
+    对于不含日历单位的固定、可比较的经过时间（例如超时），请改用 <classname>Time\Duration</classname>，该类自 PHP 8.6.0 起可用。
+   </simpara>
   </section>
 <!-- }}} -->
 
@@ -115,6 +124,13 @@
      下列列出的有效属性依赖 PHP 版本，应视为 <emphasis>readonly</emphasis>。
     </para>
    </warning>
+   <simpara>
+    对于由 <methodname>DateTimeImmutable::diff</methodname> 或 <methodname>DateTime::diff</methodname> 创建的
+    <classname>DateInterval</classname> 对象，除非涉及时区转换或不同的 UTC
+    偏移量，否则属性通常保持在下面列出的范围内。通过构造方法创建的对象会原样保留传入的值，因此 <code>new DateInterval('P13M')</code>
+    的 <varname>m</varname> 设置为 <literal>13</literal>。 <methodname>DateInterval::createFromDateString</methodname>
+    同样原样保留传入的值，并可能产生负值。
+   </simpara>
    <variablelist>
     <varlistentry xml:id="dateinterval.props.y">
      <term><varname>y</varname></term>
@@ -127,49 +143,49 @@
     <varlistentry xml:id="dateinterval.props.m">
      <term><varname>m</varname></term>
      <listitem>
-      <para>
-       多少月。
-      </para>
+      <simpara>
+       月数，从 <literal>0</literal> 到 <literal>11</literal>。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry xml:id="dateinterval.props.d">
      <term><varname>d</varname></term>
      <listitem>
-      <para>
-       多少天。
-      </para>
+      <simpara>
+       天数，从 <literal>0</literal> 到 <literal>30</literal>。这不是两个日期之间的总天数：请改用 <link linkend="dateinterval.props.days">days</link> 属性。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry xml:id="dateinterval.props.h">
      <term><varname>h</varname></term>
      <listitem>
-      <para>
-       多少小时。
-      </para>
+      <simpara>
+       小时数，从 <literal>0</literal> 到 <literal>23</literal>。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry xml:id="dateinterval.props.i">
      <term><varname>i</varname></term>
      <listitem>
-      <para>
-       多少分钟。
-      </para>
+      <simpara>
+       分钟数，从 <literal>0</literal> 到 <literal>59</literal>。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry xml:id="dateinterval.props.s">
      <term><varname>s</varname></term>
      <listitem>
-      <para>
-       多少秒。
-      </para>
+      <simpara>
+       秒数，从 <literal>0</literal> 到 <literal>59</literal>。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry xml:id="dateinterval.props.f">
      <term><varname>f</varname></term>
      <listitem>
-      <para>
-       多少微秒。
-      </para>
+      <simpara>
+       微秒数，为一秒的分数，从 <literal>0</literal> 到 <literal>0.999999</literal>。
+      </simpara>
      </listitem>
     </varlistentry>
     <varlistentry xml:id="dateinterval.props.invert">
@@ -186,8 +202,8 @@
      <listitem>
       <para>
        如果 DateInterval 对象是由 <methodname>DateTimeImmutable::diff</methodname>
-       或者 <function>DateTime::diff</function>
-       函数创建的，那么它表示开始日期和结束日期之间的完整天数。否则，<varname>days</varname> 属性为 &false;。
+       或者 <methodname>DateTime::diff</methodname>
+       创建的，那么该属性表示开始日期和结束日期之间的完整天数。否则，<varname>days</varname> 属性为 &false;。
       </para>
      </listitem>
     </varlistentry>

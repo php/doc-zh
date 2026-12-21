@@ -25,23 +25,18 @@
    <methodparam choice="opt"><type class="union"><type>int</type><type>null</type></type><parameter>timestamp</parameter><initializer>&null;</initializer></methodparam>
   </methodsynopsis>
   <para>
-   返回用给定的格式字串对给出的 <parameter>timestamp</parameter>
-   进行格式输出后的字符串。如果没有给出时间戳则用当前的本地时间。月份和星期几以及其它和语言有关的字符串写法和用
-   <function>setlocale</function> 设定的当前的区域有关。
+   根据区域设置格式化时间和/或日期。月份和星期名称以及其它与语言相关的字符串遵循通过
+   <function>setlocale</function> 设置的当前区域设置。
   </para>
   <warning>
    <para>
-    可能不是所有的转换标记都被 C 库文件支持，这种情况下 PHP
-    的 <function>strftime</function>
-    也不支持。此外，不是所有的平台都支持负的时间戳，因此日期的范围可能限定在不早于
-    Unix 纪元。这意味着例如
-    %e, %T，%R 和 %D（可能更多）以及早于
-    <literal>Jan 1, 1970</literal> 的时间在 Windows，一些 Linux
-    发行版本，以及其它几个操作系统中无效。对于 Windows
-    系统，所支持的转换标记可在
-    <link xlink:href="&url.strftime.win32;"><acronym>MSDN</acronym> 网站</link>找到。
-    Instead use the
-    <methodname>IntlDateFormatter::format</methodname> method.
+    C 库文件可能并不支持所有转换标志符，这种情况下 PHP 的 <function>strftime</function>
+    也不支持。此外，不是所有平台都支持负的时间戳，因此日期范围可能限定在不早于
+    Unix 纪元。这意味着例如 %e, %T，%R 和 %D（可能更多）以及早于
+    <literal>Jan 1, 1970</literal> 的时间在 Windows、一些 Linux
+    发行版以及其它几个操作系统中无效。对于 Windows 系统，所支持的转换标志符可在
+    <link xlink:href="&url.strftime.win32;"><acronym>MSDN</acronym></link> 找到。请改用
+    <methodname>IntlDateFormatter::format</methodname> 方法。
    </para>
   </warning>
  </refsect1>
@@ -89,8 +84,7 @@
           <row>
            <entry><literal>%e</literal></entry>
            <entry>
-            月份中的第几天，十进制数字，一位的数字前会加上一个空格（范围从 ' 1' 到 '31'）
-            在 Windows 上尚未按描述实现。更多信息见下方。
+            月份中的第几天，十进制数字，单个数字前会补空格。在 Windows 上尚未按描述实现。更多信息见下方。
            </entry>
            <entry><literal> 1</literal> 到 <literal>31</literal></entry>
           </row>
@@ -117,7 +111,7 @@
           <row>
            <entry><literal>%U</literal></entry>
            <entry>本年的第几周，从第一周的第一个星期天作为第一天开始</entry>
-           <entry><literal>13</literal> (for the 13th full week of the year)</entry>
+           <entry><literal>13</literal>（本年的第 13 个完整周）</entry>
           </row>
           <row>
            <entry><literal>%V</literal></entry>
@@ -126,14 +120,12 @@
             1 周是本年第一个至少还有 4 天的星期，星期一作为每周的第一天。（用
             %G 或者 %g 作为指定时间戳相应周数的年份组成。）
            </entry>
-           <entry><literal>01</literal> 到 <literal>53</literal> (where 53
-            accounts for an overlapping week)</entry>
+           <entry><literal>01</literal> 到 <literal>53</literal>（53 表示跨年重叠的一周）</entry>
           </row>
           <row>
            <entry><literal>%W</literal></entry>
            <entry>本年的第几周数，从第一周的第一个星期一作为第一天开始</entry>
-           <entry><literal>46</literal> (for the 46th week of the year beginning
-            with a Monday)</entry>
+           <entry><literal>46</literal>（以星期一为一周开始的本年第 46 周）</entry>
           </row>
           <row>
            <entry align="center"><emphasis>月</emphasis></entry>
@@ -176,12 +168,12 @@
             2 位数的年份，符合 ISO-8601:1988 星期数（参见
             %V）。和 %V 的格式和值一样，只除了如果 ISO 星期数属于前一年或者后一年，则使用那一年。
            </entry>
-           <entry>比如：2009年1月6日那一周是 <literal>09</literal>。</entry>
+           <entry>比如：2009 年 1 月 6 日那一周是 <literal>09</literal>。</entry>
           </row>
           <row>
            <entry><literal>%G</literal></entry>
            <entry>%g 的完整四位数版本</entry>
-           <entry>比如：2009年1月3日那一周是  <literal>2008</literal>.</entry>
+           <entry>比如：2009 年 1 月 3 日那一周是  <literal>2008</literal>.</entry>
           </row>
           <row>
            <entry><literal>%y</literal></entry>
@@ -205,8 +197,8 @@
           </row>
           <row>
            <entry><literal>%k</literal></entry>
-           <entry>Hour in 24-hour format, with a space preceding single digits</entry>
-           <entry><literal> 0</literal> through <literal>23</literal></entry>
+           <entry>24 小时制的小时，单个数字前带空格</entry>
+           <entry><literal> 0</literal> 到 <literal>23</literal></entry>
           </row>
           <row>
            <entry><literal>%I</literal></entry>
@@ -225,18 +217,14 @@
           </row>
           <row>
            <entry><literal>%p</literal></entry>
-           <entry>指定时间的大写 “AM” 或 “PM”</entry>
-           <entry>比如： 00:31 是 <literal>AM</literal> ，22:23 
-           是<literal>PM</literal>。The exact result depends on the
-           Operating System, and they can also return lower-case variants, or
-           variants with dots (such as <literal>a.m.</literal>).</entry>
+           <entry>指定时间的大写“AM”或“PM”</entry>
+           <entry>比如：00:31 是 <literal>AM</literal>，22:23
+           是 <literal>PM</literal>。确切结果取决于操作系统，也可能返回小写变体或带点的变体（如 <literal>a.m.</literal>）。</entry>
           </row>
           <row>
            <entry><literal>%P</literal></entry>
-           <entry>指定时间的小写 “am” 或 “pm”</entry>
-           <entry>比如：00:31 是 <literal>am</literal> ，22:23 
-           是<literal>pm</literal>。Not supported by all Operating
-           Systems.</entry>
+           <entry>指定时间的小写“am”或“pm”</entry>
+           <entry>比如：00:31 是 <literal>am</literal>，22:23 是 <literal>pm</literal>。并非所有操作系统都支持。</entry>
           </row>
           <row>
            <entry><literal>%r</literal></entry>
@@ -265,15 +253,13 @@
           </row>
           <row>
            <entry><literal>%z</literal></entry>
-           <entry>The time zone offset. Not implemented as described on
-           Windows. See below for more information.</entry>
-           <entry>Example: <literal>-0500</literal> for US Eastern Time</entry>
+           <entry>时区偏移量。在 Windows 上未按所述实现。更多信息见下文。</entry>
+           <entry>示例：美国东部时间为 <literal>-0500</literal></entry>
           </row>
           <row>
            <entry><literal>%Z</literal></entry>
-           <entry>The time zone abbreviation. Not implemented as described on
-           Windows. See below for more information.</entry>
-           <entry>Example: <literal>EST</literal> for Eastern Time</entry>
+           <entry>时区缩写。在 Windows 上未按所述实现。更多信息见下文。</entry>
+           <entry>示例：东部时间为 <literal>EST</literal></entry>
           </row>
           <row>
            <entry align="center"><emphasis>时间和日期戳</emphasis></entry>
@@ -292,12 +278,12 @@
           </row>
           <row>
            <entry><literal>%F</literal></entry>
-           <entry>Same as "%Y-%m-%d" (commonly used in database datestamps)</entry>
+           <entry>与 "%Y-%m-%d" 相同（常用于数据库日期戳）</entry>
            <entry>比如：2009 年 2 月 5 日是 <literal>2009-02-05</literal></entry>
           </row>
           <row>
            <entry><literal>%s</literal></entry>
-           <entry>Unix纪元的时间戳（和 <function>time</function> 函数一样）</entry>
+           <entry>Unix 纪元的时间戳（和 <function>time</function> 函数一样）</entry>
            <entry>比如： 1979 年 9 月 10 日上午 8 点 40 分 00 秒是 <literal>305815200</literal></entry>
           </row>
           <row>
@@ -306,7 +292,7 @@
            <entry>比如： 2009 年 2 月 5 日是 <literal>02/05/09</literal></entry>
           </row>
           <row>
-           <entry align="center"><emphasis>其他</emphasis></entry>
+           <entry align="center"><emphasis>其它</emphasis></entry>
            <entry>---</entry>
            <entry>---</entry>
           </row>
@@ -332,7 +318,7 @@
       <warning>
        <simpara>
         尽管 ISO 9889:1999（当前的 C 标准）明确指出一周从星期一开始，但是
-        Sun Solaris 的一周似乎从星期天开始并作为 1。所以 %u 的结果也许不会和手册里描述得一样。
+        Sun Solaris 的一周似乎从星期天开始并作为 1。所以 <literal>%u</literal> 的结果也许不会和手册里描述得一样。
        </simpara>
       </warning>
       <warning>
@@ -340,13 +326,11 @@
         <emphasis>仅针对 Windows：</emphasis>
        </para>
        <para>
-        这个函数里 <literal>%e</literal> 
-        修饰符修饰符还不能支持 Windows。为了得到这个值可以用
-        <literal>%#d</literal> 修饰符来代替。下例说明了如何写一个跨平台支持的函数。
+        这个函数里 <literal>%e</literal> 修饰符还不能支持 Windows。为了得到这个值可以用
+        <literal>%#d</literal> 修饰符来代替。下面的示例说明了如何编写跨平台支持的函数。
        </para>
        <para>
-        The <literal>%z</literal> and <literal>%Z</literal> modifiers both
-        return the time zone name instead of the offset or abbreviation.
+        <literal>%z</literal> 和 <literal>%Z</literal> 修饰符都返回时区名称，而不是偏移量或缩写。
        </para>
       </warning>
       <warning>
@@ -366,12 +350,9 @@
  <refsect1 role="returnvalues">
   &reftitle.returnvalues;
   <para>
-   根据指定的 <parameter>timestamp</parameter> 或未给出 timestamp 是使用当前本地时间，
-   返回 <parameter>format</parameter> 格式化的字符。
-   月份、星期名和其他与语言相关的字符串遵守 <function>setlocale</function> 设置的当前区域设置。
-   The function returns &false; if <parameter>format</parameter> is empty, contains unsupported
-   conversion specifiers, or if the length of the returned string would be greater than
-   <literal>4095</literal>.
+   根据指定的 <parameter>timestamp</parameter> 或未给出 timestamp 时使用当前本地时间，返回按 <parameter>format</parameter>
+   格式化的字符串。月份、星期名和其它与语言相关的字符串遵守 <function>setlocale</function> 设置的当前区域设置。如果
+   <parameter>format</parameter> 为空、包含不支持的转换标志符，或者返回字符串的长度超过 <literal>4095</literal>，该函数返回 &false;。
   </para>
  </refsect1>
  
@@ -379,12 +360,8 @@
   &reftitle.errors;
   &date.timezone.errors.description;
   <para>
-   由于输出依赖于 C 库，所以一些转换标记并不被支持。
-   在 Windows 上，使用未知的转换标记将导致
-   5 <constant>E_WARNING</constant> 信息，并返回 &false;。
-   
-   在其他的操作系统上，你可能不能得到任何 <constant>E_WARNING</constant> 信息，
-   并且可能输出未经转换的转换标记。
+   由于输出依赖于底层 C 库，某些转换标志符不受支持。在 Windows 上，使用未知的转换标志符将产生 5 条 <constant>E_WARNING</constant>
+   信息，并返回 &false;。在其它操作系统上，可能不会得到任何 <constant>E_WARNING</constant> 信息，并且输出可能包含未经转换的转换标志符。
   </para>
  </refsect1>
  
@@ -415,7 +392,7 @@
  <refsect1 role="examples">
   &reftitle.examples;
   <para>
-   如果你的系统里安装了各自的语言环境则下例能够正常运行。
+   如果系统中安装了相应的语言环境，下面的示例即可正常运行。
    <example>
     <title><function>strftime</function> 区域示例</title>
 <programlisting role="php" annotations="non-interactive">
@@ -493,13 +470,13 @@ echo "1/3/2005 - %V,%G,%Y = " . strftime("%V,%G,%Y",strtotime("1/3/2005")) . "\n
 <![CDATA[
 <?php
 
-// Jan 1: results in: '%e%1%' (%%, e, %%, %e, %%)
+// 1 月 1 日：结果为 '%e%1%'（%%，e，%%，%e，%%）
 $format = '%%e%%%e%%';
 
-// Check for Windows to find and replace the %e 
-// modifier correctly
+// 检查是否为 Windows，以便正确查找并替换 %e
+// 修饰符
 if (strtoupper(substr(PHP_OS, 0, 3)) == 'WIN') {
-    $format = preg_replace('#(?<!%)((?:%%)*)%e#', '</refsect1>%#d', $format);
+    $format = preg_replace('#(?<!%)((?:%%)*)%e#', '\1%#d', $format);
 }
 
 echo strftime($format);
@@ -514,7 +491,7 @@ echo strftime($format);
 <![CDATA[
 <?php
 
-// Describe the formats
+// 描述格式
 $strftimeFormats = array(
     'A' => 'A full textual representation of the day',
     'B' => 'Full month name, based on the locale',
@@ -571,25 +548,25 @@ $strftimeFormats = array(
     '%' => 'A literal percentage character ("%")',
 );
 
-// Results
+// 结果
 $strftimeValues = array();
 
-// Evaluate the formats whilst suppressing any errors
+// 计算格式并抑制所有错误
 foreach ($strftimeFormats as $format => $description) {
     if (false !== ($value = @strftime("%{$format}"))) {
         $strftimeValues[$format] = $value;
     }
 }
 
-// Find the longest value
+// 查找最长的值
 $maxValueLength = 2 + max(array_map('strlen', $strftimeValues));
 
-// Report known formats
+// 报告已知格式
 foreach ($strftimeValues as $format => $value) {
     echo "Known format   : '{$format}' = ", str_pad("'{$value}'", $maxValueLength), " ( {$strftimeFormats[$format]} )\n";
 }
 
-// Report unknown formats
+// 报告未知格式
 foreach (array_diff_key($strftimeFormats, $strftimeValues) as $format => $description) {
     echo "Unknown format : '{$format}'   ", str_pad(' ', $maxValueLength), ($description ? " ( {$description} )" : ''), "\n";
 }

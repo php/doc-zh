@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: cd8b964b8566801265f0d287db6eb651f93be950 Maintainer: mowangjuanzi Status: ready -->
+<!-- EN-Revision: 18c0977d5ec59f4207cb0b306c5473508bf640ed Maintainer: mowangjuanzi Status: ready -->
 <chapter xml:id="datetime.examples" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  &reftitle.examples;
 
@@ -9,13 +9,12 @@
   <para>
    以下示例展示了有关 DST 转换和具有不同天数的月份的日期/时间算法的一些缺陷。
   </para>
-  <para>
-   <example>
-    <title>DateTimeImmutable::add/sub 添加包含经过时间的间隔</title>
-    <simpara>
-     在 DST 转换上添加 PT24H 似乎会增加 23/25 小时（大多数时区）。
-    </simpara>
-    <programlisting role="php">
+  <example>
+   <title>DateTimeImmutable::add/sub 添加包含经过时间的间隔</title>
+   <simpara>
+    在 DST 转换上添加 PT24H 似乎会增加 23/25 小时（大多数时区）。
+   </simpara>
+   <programlisting role="php">
 <![CDATA[
 <?php
 $dt = new DateTimeImmutable("2015-11-01 00:00:00", new DateTimeZone("America/New_York"));
@@ -23,23 +22,21 @@ echo "Start: ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 $dt = $dt->add(new DateInterval("PT3H"));
 echo "End:   ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 ]]>
-    </programlisting>
-    &example.outputs;
-    <screen>
+   </programlisting>
+   &example.outputs;
+   <screen>
 <![CDATA[
 Start: 2015-11-01 00:00:00 -04:00
 End:   2015-11-01 02:00:00 -05:00
 ]]>
-    </screen>
-   </example>
-  </para>
-  <para>
-   <example>
-    <title>DateTimeImmutable::modify 和 strtotime 递增/减单个组件值</title>
-    <simpara>
-     在 DST 转换上添加 +24 小时将准确添加 24 小时，如日期/时间字符串中所示（除非开始/结束时间位于转换点）。
-    </simpara>
-    <programlisting role="php">
+   </screen>
+  </example>
+  <example>
+   <title>DateTimeImmutable::modify 和 strtotime 递增/减单个组件值</title>
+   <simpara>
+    在 DST 转换上添加 +24 小时将准确添加 24 小时，如日期/时间字符串中所示（除非开始/结束时间位于转换点）。
+   </simpara>
+   <programlisting role="php">
 <![CDATA[
 <?php
 $dt = new DateTimeImmutable("2015-11-01 00:00:00", new DateTimeZone("America/New_York"));
@@ -47,23 +44,46 @@ echo "Start: ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 $dt = $dt->modify("+24 hours");
 echo "End:   ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 ]]>
-    </programlisting>
-    &example.outputs;
-    <screen>
+   </programlisting>
+   &example.outputs;
+   <screen>
 <![CDATA[
 Start: 2015-11-01 00:00:00 -04:00
 End:   2015-11-02 00:00:00 -05:00
 ]]>
-    </screen>
-   </example>
-  </para>
-  <para>
-   <example>
-    <title>新增/减去时间可能会溢出/下溢日期</title>
-    <simpara>
-     就像 1 月 31 日 + 1 月会导致 3 月 2 日（闰年）或 3 月 3 日（平年）。
-    </simpara>
-    <programlisting role="php">
+   </screen>
+  </example>
+  <example>
+   <title>DateInterval::createFromDateString 创建递增或递减组件值的间隔</title>
+   <simpara>
+    <methodname>DateInterval::createFromDateString</methodname> 使用日期/时间解析器，所生成间隔的时间部分会递增或递减各个组成部分的值。对于用
+    <methodname>DateInterval::__construct</methodname> 创建的间隔，时间部分表示经过的时间，因此当某次时区转换落在该时间部分内时，两者不可互换。两者的日期部分应用方式相同，因此
+    <literal>P1D</literal> 和 <literal>1 day</literal> 总是得到相同的结果。
+   </simpara>
+   <programlisting role="php">
+<![CDATA[
+<?php
+$dt = new DateTimeImmutable("2015-11-01 00:00:00", new DateTimeZone("America/New_York"));
+echo "Start:    ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
+echo "PT24H:    ", $dt->add(new DateInterval("PT24H"))->format("Y-m-d H:i:s P"), PHP_EOL;
+echo "24 hours: ", $dt->add(DateInterval::createFromDateString("24 hours"))->format("Y-m-d H:i:s P"), PHP_EOL;
+]]>
+   </programlisting>
+   &example.outputs;
+   <screen>
+<![CDATA[
+Start:    2015-11-01 00:00:00 -04:00
+PT24H:    2015-11-01 23:00:00 -05:00
+24 hours: 2015-11-02 00:00:00 -05:00
+]]>
+   </screen>
+  </example>
+  <example>
+   <title>新增/减去时间可能会溢出/下溢日期</title>
+   <simpara>
+    就像 1 月 31 日加上 1 个月会得到 3 月 2 日（闰年）或 3 月 3 日（平年）。
+   </simpara>
+   <programlisting role="php">
 <![CDATA[
 <?php
 echo "Normal year:\n"; // 2 月有 28 天
@@ -78,9 +98,9 @@ echo "Start: ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 $dt = $dt->modify("+1 month");
 echo "End:   ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 ]]>
-    </programlisting>
-    &example.outputs;
-    <screen>
+   </programlisting>
+   &example.outputs;
+   <screen>
 <![CDATA[
 Normal year:
 Start: 2015-01-31 00:00:00 -05:00
@@ -89,11 +109,11 @@ Leap year:
 Start: 2016-01-31 00:00:00 -05:00
 End:   2016-03-02 00:00:00 -05:00
 ]]>
-    </screen>
-    <simpara>
-     要获取下个月的最后一天（例如防止溢出），可以使用 <literal>last day of</literal> 格式。
-    </simpara>
-    <programlisting role="php">
+   </screen>
+   <simpara>
+    要获取下个月的最后一天（例如防止溢出），可以使用 <literal>last day of</literal> 格式。
+   </simpara>
+   <programlisting role="php">
 <![CDATA[
 <?php
 echo "Normal year:\n"; // 2 月有 28 天
@@ -108,9 +128,9 @@ echo "Start: ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 $dt = $dt->modify("last day of next month");
 echo "End:   ", $dt->format("Y-m-d H:i:s P"), PHP_EOL;
 ]]>
-    </programlisting>
-    &example.outputs;
-    <screen>
+   </programlisting>
+   &example.outputs;
+   <screen>
 <![CDATA[
 Normal year:
 Start: 2015-01-31 00:00:00 -05:00
@@ -119,9 +139,8 @@ Leap year:
 Start: 2016-01-31 00:00:00 -05:00
 End:   2016-02-29 00:00:00 -05:00
 ]]>
-    </screen>
-   </example>
-  </para>
+   </screen>
+  </example>
  </section>
 
 </chapter>

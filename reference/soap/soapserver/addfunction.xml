@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- $Revision$ -->
-<!-- EN-Revision: fe4e8b87d18f17394e7177917c498774b062448c Maintainer: L.Q.Sun Status: ready -->
+<!-- EN-Revision: 577239f64b3959c22d348a5f381eaf32fde996ed Maintainer: L.Q.Sun Status: ready -->
 <!-- CREDITS: mowangjuanzi -->
 <refentry xml:id="soapserver.addfunction" xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink">
  <refnamediv>
@@ -30,15 +30,19 @@
        导出一个函数，将函数名作为字符串传递给这个参数。
       </para>
       <para>
-       导出多个函数，将一组函数名作为数组传递。
+       导出多个函数，传递函数名数组。
       </para>
       <para>
-       导出所有函数，传递特殊常量 <constant>SOAP_FUNCTIONS_ALL</constant>.
+       导出所有函数，传递函数名数组。
       </para>
+      <simpara>
+       自 PHP 8.4.0 起，传递 <type>int</type> 值（包括 <constant>SOAP_FUNCTIONS_ALL</constant>）的做法已弃用。改用
+       <function>get_defined_functions</function> 获取所有函数，并以数组形式传递。
+      </simpara>
       <note>
        <para>
-        <parameter>functions</parameter> 接收的所有输入参数必须同时和 WSDL
-        文件中定义的顺序一样（它们不应该接收任何输出变量作为参数）并且返回一个或多个值。如果要返回多个值，它们必须返回一组被命名的输出参数作为数组。
+        <parameter>functions</parameter> 接收的所有输入参数必须与 WSDL
+        文件中定义的顺序相同（这些函数不应该接收任何输出变量作为参数）并且返回一个或多个值。如果要返回多个值，这些函数必须返回包含具名输出参数的数组。
        </para>
       </note>
      </listitem>
@@ -52,6 +56,28 @@
   <para>
    &return.void;
   </para>
+ </refsect1>
+ <refsect1 role="changelog">
+  &reftitle.changelog;
+  <informaltable>
+   <tgroup cols="2">
+    <thead>
+     <row>
+      <entry>&Version;</entry>
+      <entry>&Description;</entry>
+     </row>
+    </thead>
+    <tbody>
+     <row>
+      <entry>8.4.0</entry>
+      <entry>
+       向 <methodname>SoapServer::addFunction</methodname> 传递 <type>int</type> 值（包括
+       <constant>SOAP_FUNCTIONS_ALL</constant>）的做法已弃用。
+      </entry>
+     </row>
+    </tbody>
+   </tgroup>
+  </informaltable>
  </refsect1>
 
  <refsect1 role="examples">
@@ -77,7 +103,8 @@ function echoTwoStrings($inputString1, $inputString2)
 }
 $server->addFunction(array("echoString", "echoTwoStrings"));
 
-$server->addFunction(SOAP_FUNCTIONS_ALL);
+$functions = array_merge(...get_defined_functions());
+$server->addFunction($functions);
 
 ?>
 ]]>
